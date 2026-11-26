@@ -34,13 +34,20 @@ body {
 }
 
 .artist-header__nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
     min-height: 76px;
     padding: 1.15rem 1.5rem;
     background: rgba(9, 14, 24, 0.9);
+    border: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.artist-header__menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1.25rem;
+    margin-left: clamp(1.5rem, 2vw, 2.5rem);
 }
 
 .artist-header__title {
@@ -53,6 +60,22 @@ body {
     display: inline-flex;
     align-items: center;
     min-height: 42px;
+    margin-right: 0;
+}
+
+.artist-header__toggler {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.65rem;
+    padding: 0.4rem 0.6rem;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.artist-header__toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.35);
+}
+
+.artist-header__toggler .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
 .artist-header__title:hover {
@@ -233,19 +256,53 @@ body {
 }
 
 @media (max-width: 991.98px) {
-    .artist-header__nav,
-    .artist-header__topbar {
-        flex-wrap: wrap;
-    }
-
     .artist-header__nav {
         padding-top: 1rem;
         padding-bottom: 1rem;
     }
 
+    .artist-header__menu {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        padding-left: 1.5rem;
+    }
+
+    .artist-header__tabs {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        gap: 0.75rem;
+        padding-top: 0.5rem;
+        margin-left: 0.5rem;
+    }
+
     .artist-header__cta-group {
         width: 100%;
-        justify-content: flex-end;
+        justify-content: flex-start;
+        padding-top: 0.5rem;
+        margin-left: 0.5rem;
+    }
+
+    .user-dropdown {
+        margin-left: auto;
+        margin-right: 0.25rem;
+    }
+
+    .user-dropdown__menu {
+        right: 0;
+        left: auto;
+        width: min(220px, calc(100vw - 4rem));
+        max-width: calc(100vw - 4rem);
+        min-width: 0;
+    }
+
+    .user-dropdown__item {
+        white-space: nowrap;
+    }
+
+    .navbar-collapse {
+        width: 100%;
     }
 }
 
