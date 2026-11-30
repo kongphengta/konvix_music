@@ -13,6 +13,30 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ArtistTrackController extends AbstractController
 {
+    private function findOwnedTrack(EntityManagerInterface $entityManager, User $user, int $trackId): ?Track
+    {
+        $track = $entityManager->getRepository(Track::class)->find($trackId);
+
+        if (!$track || $track->getArtist() !== $user) {
+            return null;
+        }
+
+        return $track;
+    }
+
+    private function deleteUploadedFile(?string $fileName, string $directory): void
+    {
+        if (null === $fileName || '' === trim($fileName)) {
+            return;
+        }
+
+        $path = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR . $fileName;
+
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+
     #[Route('/artist/{slug}', name: 'app_artist_public', methods: ['GET'], requirements: ['slug' => '^(?!(?:dashboard|profile|tracks)$)[a-z0-9-]+$'])]
     public function publicProfile(string $slug, EntityManagerInterface $entityManager): Response
     {
@@ -52,6 +76,107 @@ final class ArtistTrackController extends AbstractController
         ]);
     }
 
+    #[Route('/artist/tracks/{id}/edit', name: 'app_artist_tracks_edit', methods: ['GET', 'POST'], defaults: ['_profiler_collect' => false])]
+    public function edit(Request $request, EntityManagerInterface $entityManager, int $id): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return $this->redirectToRoute('app_login', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $track = $this->findOwnedTrack($entityManager, $user, $id);
+
+        if (!$track) {
+            throw $this->createNotFoundException('Ce morceau est introuvable.');
+        }
+
+        $errors = [];
+        $formData = [
+            'title' => $track->getTitle() ?? '',
+        ];
+
+        if ($request->isMethod('POST')) {
+            $token = (string) $request->request->get('_token', '');
+            if (!$this->isCsrfTokenValid('edit_track_' . $track->getId(), $token)) {
+                $this->addFlash('error', 'La session a expiré. Merci de réessayer.');
+
+                return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
+            }
+
+            $formData['title'] = trim((string) $request->request->get('title', ''));
+            $audioFile = $request->files->get('audioFile');
+            $coverImage = $request->files->get('coverImage');
+
+            if ('' === $formData['title']) {
+                $errors[] = 'Le titre du morceau est obligatoire.';
+            }
+
+            if ($audioFile && !$audioFile->isValid()) {
+                $errors[] = sprintf('Le fichier audio n’a pas pu être téléversé: %s', $audioFile->getErrorMessage());
+            } elseif ($audioFile) {
+                $allowedAudioTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/aac', 'audio/ogg'];
+                $allowedAudioExtensions = ['mp3', 'wav', 'aac', 'ogg'];
+                $extension = strtolower(pathinfo($audioFile->getClientOriginalName(), PATHINFO_EXTENSION));
+
+                if (!in_array($audioFile->getMimeType(), $allowedAudioTypes, true) && !in_array($extension, $allowedAudioExtensions, true)) {
+                    $errors[] = 'Le fichier audio doit être un MP3, WAV, AAC ou OGG.';
+                }
+
+                if ($audioFile->getSize() > 80 * 1024 * 1024) {
+                    $errors[] = 'Le fichier audio ne doit pas dépasser 80 Mo.';
+                }
+            } elseif (!$track->getAudioFileName()) {
+                $errors[] = 'Le fichier audio est obligatoire.';
+            }
+
+            if ($coverImage && !$coverImage->isValid()) {
+                $errors[] = sprintf('La pochette n’a pas pu être téléversée: %s', $coverImage->getErrorMessage());
+            } elseif ($coverImage) {
+                $allowedImageMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                $allowedImageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                $extension = strtolower(pathinfo($coverImage->getClientOriginalName(), PATHINFO_EXTENSION));
+
+                if (!in_array($coverImage->getMimeType(), $allowedImageMimeTypes, true) && !in_array($extension, $allowedImageExtensions, true)) {
+                    $errors[] = 'La pochette doit être une image JPG, PNG ou WebP.';
+                }
+
+                if ($coverImage->getSize() > 5 * 1024 * 1024) {
+                    $errors[] = 'La pochette ne doit pas dépasser 5 Mo.';
+                }
+            }
+
+            if ([] === $errors) {
+                $track->setTitle($formData['title']);
+
+                if ($audioFile) {
+                    $this->deleteUploadedFile($track->getAudioFileName(), __DIR__ . '/../../public/uploads/tracks/audio');
+                    $track->setAudioFile($audioFile);
+                }
+
+                if ($coverImage) {
+                    $this->deleteUploadedFile($track->getCoverImageName(), __DIR__ . '/../../public/uploads/tracks/covers');
+                    $track->setCoverImage($coverImage);
+                }
+
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Le morceau a bien été modifié.');
+
+                return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
+            }
+
+            $this->addFlash('error', 'Le morceau n’a pas pu être modifié. Merci de corriger les erreurs ci-dessous.');
+        }
+
+        return $this->render('artist/track_form.html.twig', [
+            'errors' => $errors,
+            'formData' => $formData,
+            'track' => $track,
+            'isEdit' => true,
+        ]);
+    }
+
     #[Route('/artist/tracks/new', name: 'app_artist_tracks_new', methods: ['GET', 'POST'], defaults: ['_profiler_collect' => false])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -79,6 +204,13 @@ final class ArtistTrackController extends AbstractController
         ];
 
         if ($request->isMethod('POST')) {
+            $token = (string) $request->request->get('_token', '');
+            if (!$this->isCsrfTokenValid('create_track', $token)) {
+                $this->addFlash('error', 'La session a expiré. Merci de réessayer.');
+
+                return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
+            }
+
             $formData['title'] = trim((string) $request->request->get('title', ''));
             $audioFile = $request->files->get('audioFile');
             $coverImage = $request->files->get('coverImage');
@@ -155,6 +287,41 @@ final class ArtistTrackController extends AbstractController
         return $this->render('artist/track_form.html.twig', [
             'errors' => $errors,
             'formData' => $formData,
+            'isEdit' => false,
         ]);
+    }
+
+    #[Route('/artist/tracks/{id}/delete', name: 'app_artist_tracks_delete', methods: ['POST'])]
+    public function delete(Request $request, EntityManagerInterface $entityManager, int $id): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return $this->redirectToRoute('app_login', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $track = $this->findOwnedTrack($entityManager, $user, $id);
+
+        if (!$track) {
+            throw $this->createNotFoundException('Ce morceau est introuvable.');
+        }
+
+        $token = (string) $request->request->get('_token', '');
+
+        if (!$this->isCsrfTokenValid('delete_track_' . $track->getId(), $token)) {
+            $this->addFlash('error', 'La session a expiré. Merci de réessayer.');
+
+            return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $this->deleteUploadedFile($track->getAudioFileName(), __DIR__ . '/../../public/uploads/tracks/audio');
+        $this->deleteUploadedFile($track->getCoverImageName(), __DIR__ . '/../../public/uploads/tracks/covers');
+
+        $entityManager->remove($track);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Le morceau a bien été supprimé.');
+
+        return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
     }
 }

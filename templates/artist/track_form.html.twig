@@ -1,6 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Konvix Music | Ajouter un morceau{% endblock %}
+{% set isEdit = isEdit ?? false %}
+{% set actionPath = isEdit ? path('app_artist_tracks_edit', {'id': track.id}) : path('app_artist_tracks_new') %}
+{% set pageTitle = isEdit ? 'Modifier un morceau' : 'Ajouter un morceau' %}
+{% set submitLabel = isEdit ? 'Enregistrer les modifications' : 'Enregistrer le morceau' %}
+
+{% block title %}Konvix Music | {{ pageTitle }}{% endblock %}
 
 {% block body %}
     {% include '_partials/header.html.twig' %}
@@ -20,8 +25,8 @@
                     <div class="auth-card">
                         <div class="card-body p-4 p-lg-5">
                             <div class="mb-4">
-                                <p class="text-uppercase small text-secondary-light mb-1">Étape 4</p>
-                                <h1 class="h3 mb-1 text-white">Ajouter un morceau</h1>
+                                <p class="text-uppercase small text-secondary-light mb-1">{{ isEdit ? 'Modification' : 'Étape 4' }}</p>
+                                <h1 class="h3 mb-1 text-white">{{ pageTitle }}</h1>
                                 <p class="mb-0 text-white-50">Téléversez votre audio et la couverture de votre morceau.</p>
                             </div>
 
@@ -35,17 +40,26 @@
                                 </div>
                             {% endif %}
 
-                            <form method="post" enctype="multipart/form-data" novalidate data-turbo="false">
+                            <form method="post" action="{{ actionPath }}" enctype="multipart/form-data" novalidate data-turbo="false">
+                                {% if isEdit %}
+                                    <input type="hidden" name="_token" value="{{ csrf_token('edit_track_' ~ track.id) }}">
+                                {% else %}
+                                    <input type="hidden" name="_token" value="{{ csrf_token('create_track') }}">
+                                {% endif %}
+
                                 <div class="mb-3">
                                     <label for="title" class="form-label text-white-50">Titre du morceau <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-lg auth-input" id="title" name="title" value="{{ formData.title|default('') }}" placeholder="Midnight Echo" required>
                                 </div>
 
                                 <div class="mb-3">
-                                    <label for="audioFile" class="form-label text-white-50">Fichier audio <span class="text-danger">*</span></label>
+                                    <label for="audioFile" class="form-label text-white-50">Fichier audio {% if not isEdit %}<span class="text-danger">*</span>{% endif %}</label>
                                     <div class="file-upload-wrapper">
-                                        <input type="file" class="form-control form-control-lg auth-input" id="audioFile" name="audioFile" accept=".mp3,.wav,.aac,.ogg,audio/mpeg,audio/wav,audio/ogg" required data-file-input="audio">
+                                        <input type="file" class="form-control form-control-lg auth-input" id="audioFile" name="audioFile" accept=".mp3,.wav,.aac,.ogg,audio/mpeg,audio/wav,audio/ogg" {% if not isEdit %}required{% endif %} data-file-input="audio">
                                         <small class="text-white-50 d-block mt-2">Format accepté: MP3, WAV, AAC, OGG (max 80 Mo)</small>
+                                        {% if isEdit and track.audioFileName %}
+                                            <small class="text-info d-block mt-2">Fichier actuel: {{ track.audioFileName }}</small>
+                                        {% endif %}
                                         <div class="mt-2 audio-preview" id="audioPreview" style="display: none;">
                                             <small class="text-success">✓ <span class="audio-name"></span></small>
                                         </div>
@@ -57,13 +71,16 @@
                                     <div class="file-upload-wrapper">
                                         <input type="file" class="form-control form-control-lg auth-input" id="coverImage" name="coverImage" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-file-input="cover">
                                         <small class="text-white-50 d-block mt-2">Format accepté: JPG, PNG, WebP (max 5 Mo)</small>
+                                        {% if isEdit and track.coverImageName %}
+                                            <small class="text-info d-block mt-2">Pochette actuelle: {{ track.coverImageName }}</small>
+                                        {% endif %}
                                         <div class="mt-2 image-preview" id="imagePreview" style="display: none;">
                                             <img id="previewImage" src="" alt="Aperçu" class="img-fluid rounded" style="max-height: 150px; max-width: 150px;">
                                         </div>
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Enregistrer le morceau</button>
+                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">{{ submitLabel }}</button>
                                 <a href="{{ path('app_artist_tracks') }}" class="btn btn-outline-secondary btn-lg w-100 mt-2">Annuler</a>
                             </form>
                         </div>

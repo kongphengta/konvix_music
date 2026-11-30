@@ -34,6 +34,20 @@ final class ArtistPublicPageTest extends KernelTestCase
         $this->assertFalse($arguments['defaults']['_profiler_collect'] ?? null);
     }
 
+    public function testTrackEditAndDeleteRoutesAreConfigured(): void
+    {
+        $editArguments = (new \ReflectionMethod(ArtistTrackController::class, 'edit'))
+            ->getAttributes(Route::class)[0]
+            ->getArguments();
+        $deleteArguments = (new \ReflectionMethod(ArtistTrackController::class, 'delete'))
+            ->getAttributes(Route::class)[0]
+            ->getArguments();
+
+        $this->assertSame('app_artist_tracks_edit', $editArguments['name']);
+        $this->assertSame('app_artist_tracks_delete', $deleteArguments['name']);
+        $this->assertSame(['POST'], $deleteArguments['methods']);
+    }
+
     public function testPublicProfileLoadsArtistDetailsAndTracks(): void
     {
         $user = new User();

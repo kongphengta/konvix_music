@@ -639,39 +639,110 @@ body {
     position: sticky;
     bottom: 1.25rem;
     z-index: 20;
-    margin-top: 2rem;
+    margin-top: 2.5rem;
 }
 
 .player-panel {
-    background: rgba(12, 16, 28, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 1.2rem;
-    box-shadow: 0 20px 50px rgba(8, 12, 19, 0.6);
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 120px;
+    align-items: center;
+    gap: 1.4rem;
+    background: linear-gradient(135deg, rgba(12, 16, 28, 0.96), rgba(10, 15, 26, 0.9));
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 1.75rem;
+    box-shadow: 0 24px 58px rgba(8, 12, 19, 0.62);
     backdrop-filter: blur(12px);
-    padding: 0.9rem 1.1rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    min-height: 220px;
+    position: relative;
+    overflow: hidden;
+}
+
+.player-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.12), transparent 55%);
+    pointer-events: none;
+}
+
+.player-cover-box {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    z-index: 1;
+}
+
+.player-info-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.player-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.player-meta .fw-semibold {
+    font-size: clamp(1.8rem, 2.8vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-meta .small {
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
 }
 
 .player-art {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
+    width: 190px;
+    height: 190px;
+    min-width: 190px;
+    border-radius: 22px;
     background: linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(96, 165, 250, 0.85));
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
+    font-size: 2.2rem;
+    overflow: hidden;
+    box-shadow: 0 18px 32px rgba(109, 40, 217, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .player-controls {
     display: flex;
     align-items: center;
     gap: 0.9rem;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .control-btn {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
     border: 1px solid rgba(148, 163, 184, 0.2);
     background: rgba(15, 23, 42, 0.8);
@@ -682,8 +753,8 @@ body {
 }
 
 .control-btn.primary {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     background: var(--gradient-primary);
     border: none;
     box-shadow: 0 16px 30px rgba(109, 40, 217, 0.35);
@@ -700,8 +771,8 @@ body {
     display: flex;
     align-items: center;
     gap: 0.8rem;
-    width: min(100%, 540px);
-    margin: 0 auto;
+    width: min(100%, 760px);
+    margin: 0;
 }
 
 .player-progress .progress {
@@ -721,6 +792,8 @@ body {
     align-items: center;
     gap: 0.6rem;
     justify-content: flex-end;
+    position: relative;
+    z-index: 1;
 }
 
 .player-volume .form-range {
@@ -793,15 +866,20 @@ body {
 
 .mini-cover {
     width: 44px;
-    height: 44px;
+    min-width: 44px;
+    aspect-ratio: 1 / 1;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(96, 165, 250, 0.9));
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
     color: #fff;
     font-size: 1.15rem;
     box-shadow: 0 12px 20px rgba(109, 40, 217, 0.25);
+    overflow: hidden;
 }
 
 .mini-track {
@@ -896,6 +974,26 @@ body {
 }
 
 @media (max-width: 991.98px) {
+    .player-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .player-cover-box {
+        justify-content: center;
+    }
+
+    .player-info-block {
+        text-align: center;
+    }
+
+    .player-main {
+        order: 2;
+    }
+
+    .player-volume {
+        justify-content: center;
+    }
+
     .site-footer__top {
         flex-direction: column;
         align-items: flex-start;
