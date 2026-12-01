@@ -12,7 +12,7 @@ import './styles/app.css';
 const initHomePlayer = () => {
     const playlistRoot = document.querySelector('[data-player-playlist]');
 
-    if (!playlistRoot) {
+    if (!playlistRoot || playlistRoot.dataset.playerReady === 'true') {
         return;
     }
 
@@ -24,6 +24,7 @@ const initHomePlayer = () => {
 
     const titleEl = document.getElementById('player-title');
     const artistEl = document.getElementById('player-artist');
+    const listenersEl = document.getElementById('player-listeners');
     const playToggle = document.getElementById('play-toggle');
     const prevTrackButton = document.getElementById('prev-track');
     const nextTrackButton = document.getElementById('next-track');
@@ -52,6 +53,7 @@ const initHomePlayer = () => {
     const setPlayerFallback = (label = 'Aucun morceau', artist = 'Choisissez une piste') => {
         titleEl.textContent = label;
         artistEl.textContent = artist;
+        listenersEl.textContent = '0K Écoutes';
         playerArt.textContent = '♪';
         playerArt.style.background = 'linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(96, 165, 250, 0.85))';
         playerArt.style.backgroundImage = 'linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(96, 165, 250, 0.85))';
@@ -87,6 +89,20 @@ const initHomePlayer = () => {
         playerArt.style.backgroundPosition = 'center';
     };
 
+    const playAudioTrack = () => {
+        if (!audio.src) {
+            return;
+        }
+
+        audio.play().then(() => {
+            playToggle.textContent = '❚❚';
+            playToggle.setAttribute('aria-label', 'Pause');
+        }).catch(() => {
+            playToggle.textContent = '▶';
+            playToggle.setAttribute('aria-label', 'Lecture');
+        });
+    };
+
     const setTrack = (index, shouldAutoplay = true) => {
         const row = rows[index];
 
@@ -101,9 +117,11 @@ const initHomePlayer = () => {
         const artist = row.dataset.trackArtist || 'Artiste';
         const url = row.dataset.trackUrl || '';
         const cover = row.dataset.trackCover || '';
+        const listeners = row.dataset.trackListeners || '0K Écoutes';
 
         titleEl.textContent = title;
         artistEl.textContent = artist;
+        listenersEl.textContent = listeners;
         setCoverArt(cover);
 
         if (!url) {
@@ -111,15 +129,19 @@ const initHomePlayer = () => {
             return;
         }
 
-        audio.src = url;
-        audio.load();
+        if (audio.src !== url) {
+            audio.src = url;
+            audio.load();
+        }
         audio.volume = Number(volumeControl.value) / 100;
 
         if (shouldAutoplay) {
-            audio.play().catch(() => {
-                playToggle.textContent = '▶';
-                playToggle.setAttribute('aria-label', 'Lecture');
-            });
+            if (audio.readyState >= 1) {
+                playAudioTrack();
+                return;
+            }
+
+            audio.addEventListener('canplay', playAudioTrack, { once: true });
         }
     };
 
@@ -208,12 +230,27 @@ const initHomePlayer = () => {
 
     const initialIndex = rows.findIndex((row) => row.dataset.trackUrl);
     if (initialIndex !== -1) {
-        setTrack(initialIndex, false);
+        setTrack(initialIndex, true);
     } else {
         setPlayerFallback('Aucun morceau', 'Choisissez une piste');
         updateActiveRow();
     }
+
+    playlistRoot.dataset.playerReady = 'true';
 };
 
-document.addEventListener('DOMContentLoaded', initHomePlayer);
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHomePlayer, { once: true });
+} else {
+    initHomePlayer();
+}
+
+window.addEventListener('pageshow', () => {
+    const playlistRoot = document.querySelector('[data-player-playlist]');
+
+    if (playlistRoot && playlistRoot.dataset.playerReady !== 'true') {
+        initHomePlayer();
+    }
+});
+
 console.log('Konvix Music - bootstrap chargé via AssetMapper.');

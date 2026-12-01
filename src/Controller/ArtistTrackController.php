@@ -55,7 +55,7 @@ final class ArtistTrackController extends AbstractController
     }
 
     #[Route('/artist/tracks', name: 'app_artist_tracks', methods: ['GET'])]
-    public function index(EntityManagerInterface $entityManager): Response
+    public function index(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
 
@@ -69,10 +69,23 @@ final class ArtistTrackController extends AbstractController
             return $this->redirectToRoute('app_verify', ['email' => $user->getEmail()], Response::HTTP_SEE_OTHER);
         }
 
-        $tracks = $entityManager->getRepository(Track::class)->findBy(['artist' => $user], ['createdAt' => 'DESC']);
+        $page = max(1, (int) $request->query->get('page', 1));
+        $pageSize = 12;
+        $offset = ($page - 1) * $pageSize;
+
+        $trackRepository = $entityManager->getRepository(Track::class);
+        $totalTracks = $trackRepository->count(['artist' => $user]);
+        $totalPages = $totalTracks > 0 ? (int) ceil($totalTracks / $pageSize) : 1;
+        $page = min($page, $totalPages);
+
+        $tracks = $trackRepository->findBy(['artist' => $user], ['createdAt' => 'DESC'], $pageSize, ($page - 1) * $pageSize);
 
         return $this->render('artist/tracks.html.twig', [
             'tracks' => $tracks,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalTracks' => $totalTracks,
+            'pageSize' => $pageSize,
         ]);
     }
 

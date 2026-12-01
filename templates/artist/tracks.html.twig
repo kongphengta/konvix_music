@@ -39,24 +39,24 @@
                             <div class="auth-card h-100 position-relative overflow-hidden">
                                 <div class="card-body p-0">
                                     {% if track.coverImageName %}
-                                        <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="img-fluid" style="height: 200px; width: 100%; object-fit: cover;">
+                                        <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="track-square-cover img-fluid">
                                     {% else %}
-                                        <div class="bg-dark border border-secondary d-flex align-items-center justify-content-center text-white-50" style="height: 200px; width: 100%; font-size: 3rem;">
+                                        <div class="track-library-placeholder bg-dark border border-secondary d-flex align-items-center justify-content-center text-white-50">
                                             🎵
                                         </div>
                                     {% endif %}
-                                    
+
                                     <div class="p-3">
                                         <h2 class="h6 text-white mb-1 text-truncate">{{ track.title }}</h2>
                                         <p class="text-white-50 small mb-3">{{ track.createdAt|date('d/m/Y à H:i') }}</p>
-                                        
+
                                         {% if track.audioFileName %}
                                             <audio controls class="w-100 mb-3" style="height: 32px;">
                                                 <source src="{{ asset('uploads/tracks/audio/' ~ track.audioFileName) }}" type="audio/mpeg">
                                                 Votre navigateur ne supporte pas la balise audio.
                                             </audio>
                                         {% endif %}
-                                        
+
                                         <div class="d-flex gap-2">
                                             <a href="{{ path('app_artist_tracks_edit', {'id': track.id}) }}" class="btn btn-sm btn-outline-secondary flex-grow-1" title="Éditer">✏️ Éditer</a>
                                             <form method="post" action="{{ path('app_artist_tracks_delete', {'id': track.id}) }}" class="flex-grow-1" onsubmit="return confirm('Voulez-vous vraiment supprimer ce morceau ?');">
@@ -70,6 +70,26 @@
                         </div>
                     {% endfor %}
                 </div>
+
+                {% if totalPages > 1 %}
+                    <nav class="mt-4 d-flex justify-content-center" aria-label="Pagination des morceaux">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item {{ currentPage == 1 ? 'disabled' : '' }}">
+                                <a class="page-link" href="{{ currentPage > 1 ? path('app_artist_tracks', {'page': currentPage - 1}) : '#' }}" {{ currentPage == 1 ? 'aria-disabled="true" tabindex="-1"' : '' }}>Précédent</a>
+                            </li>
+
+                            {% for pageNumber in 1..totalPages %}
+                                <li class="page-item {{ pageNumber == currentPage ? 'active' : '' }}">
+                                    <a class="page-link" href="{{ path('app_artist_tracks', {'page': pageNumber}) }}">{{ pageNumber }}</a>
+                                </li>
+                            {% endfor %}
+
+                            <li class="page-item {{ currentPage >= totalPages ? 'disabled' : '' }}">
+                                <a class="page-link" href="{{ currentPage < totalPages ? path('app_artist_tracks', {'page': currentPage + 1}) : '#' }}" {{ currentPage >= totalPages ? 'aria-disabled="true" tabindex="-1"' : '' }}>Suivant</a>
+                            </li>
+                        </ul>
+                    </nav>
+                {% endif %}
             {% endif %}
         </div>
     </main>

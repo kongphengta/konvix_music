@@ -14,6 +14,18 @@
 						<a href="{{ path('app_home', {'_fragment': 'songs'}) }}">Songs</a>
 						<a href="{{ path('app_home', {'_fragment': 'playlists'}) }}">Playlists</a>
 						<a href="{{ path('app_home', {'_fragment': 'upcoming'}) }}">Upcoming</a>
+
+						<div class="artist-menu-dropdown" data-controller="artist-dropdown">
+							<button class="artist-menu-dropdown__trigger" type="button" data-artist-dropdown-target="trigger" aria-label="Ouvrir le menu artistes" aria-expanded="false">
+								Artistes
+								<svg class="artist-menu-dropdown__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<polyline points="6 9 12 15 18 9"></polyline>
+								</svg>
+							</button>
+							<div class="artist-menu-dropdown__menu" role="menu" data-artist-dropdown-target="menu">
+								<a href="{{ path('app_artist_public', {'slug': 'konvix-music'}) }}" class="artist-menu-dropdown__item" role="menuitem">Konvix Music</a>
+							</div>
+						</div>
 					</nav>
 
 					<div class="artist-header__cta-group">

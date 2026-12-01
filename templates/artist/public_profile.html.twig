@@ -5,73 +5,153 @@
 {% block body %}
     {% include '_partials/header.html.twig' %}
 
-    <main class="app-shell">
-        <div class="container py-5">
-            <div class="auth-card overflow-hidden">
-                <div class="bg-dark border-bottom border-secondary p-4 p-lg-5">
-                    <div class="row align-items-center g-4">
-                        <div class="col-md-3 text-center text-md-start">
-                            <div class="rounded-circle border border-secondary d-inline-flex align-items-center justify-content-center text-white fw-bold bg-primary-subtle" style="width: 96px; height: 96px; font-size: 2rem;">
-                                {{ profile.artistName|first|upper }}
+    <main class="artist-profile-shell">
+        <div class="container-fluid px-4 px-lg-5 py-4 py-lg-5">
+            <section class="artist-profile-hero">
+                <div class="artist-profile-hero__cover">
+                    {% if profile.coverImage %}
+                        <img src="{{ asset('uploads/artists/' ~ profile.coverImage) }}" alt="{{ profile.artistName }}" class="artist-profile-hero__image">
+                    {% else %}
+                        <div class="artist-profile-hero__placeholder">{{ profile.artistName|first|upper }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="artist-profile-hero__content">
+                    <div class="artist-profile-hero__badges">
+                        <span class="artist-profile-pill">Artiste</span>
+                        <span class="artist-profile-pill artist-profile-pill--soft">{{ tracks|length }} morceaux</span>
+                    </div>
+
+                    <h1>{{ profile.artistName }}</h1>
+
+                    {% if profile.city or profile.country %}
+                        <p class="artist-profile-hero__meta">
+                            {{ profile.city|default('') }}{% if profile.city and profile.country %} · {% endif %}{{ profile.country|default('') }}
+                        </p>
+                    {% endif %}
+
+                    {% if profile.bio %}
+                        <p class="artist-profile-hero__bio">{{ profile.bio }}</p>
+                    {% endif %}
+
+                    <div class="artist-profile-hero__actions">
+                        <button type="button" class="btn btn-primary btn-lg artist-profile-button">Écouter</button>
+                        <button type="button" class="btn btn-outline-light btn-lg artist-profile-button artist-profile-button--ghost">Suivre</button>
+                    </div>
+                </div>
+            </section>
+
+            {% if tracks is empty %}
+                <section class="artist-profile-empty">
+                    <div class="artist-profile-empty__box">
+                        <p>Cet artiste n’a pas encore publié de morceau.</p>
+                    </div>
+                </section>
+            {% else %}
+                <section class="artist-tracks-panel" data-player-playlist>
+                    <div class="artist-tracks-panel__header">
+                        <h2>Titres</h2>
+                        <span>Voir tout</span>
+                    </div>
+
+                    <div class="artist-tracks-table-wrapper">
+                        <table class="artist-tracks-table">
+                            <thead>
+                                <tr>
+                                    <th class="artist-tracks-table__title">Titre</th>
+                                    <th>Artiste</th>
+                                    <th>Album</th>
+                                    <th>Durée</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for track in tracks|slice(0, 8) %}
+                                    {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
+                                    <tr class="track-row{% if loop.first %} is-active{% endif %}"
+                                        data-track-title="{{ track.title }}"
+                                        data-track-artist="{{ profile.artistName }}"
+                                        data-track-url="{{ audioUrl is not null ? audioUrl : '' }}"
+                                        data-track-cover="{{ track.coverImageName is not empty ? asset('uploads/tracks/covers/' ~ track.coverImageName) : '' }}"
+                                        data-track-listeners="{{ loop.index * 12 }}K Écoutes"
+                                    >
+                                        <td class="artist-tracks-table__title-cell">
+                                            <div class="artist-track-cell">
+                                                {% if track.coverImageName %}
+                                                    <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="artist-track-cell__cover">
+                                                {% else %}
+                                                    <div class="artist-track-cell__cover artist-track-cell__cover--placeholder">♪</div>
+                                                {% endif %}
+                                                <span>{{ track.title }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ profile.artistName }}</td>
+                                        <td>{{ profile.artistName }}</td>
+                                        <td>0:{{ loop.index + 3 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="player-bar artist-profile-player">
+                    <div class="player-panel">
+                        <div class="player-cover-box">
+                            <div class="player-art" id="player-art">♪</div>
+                        </div>
+
+                        <div class="player-info-block">
+                            <div class="player-meta">
+                                <div class="fw-semibold text-white" id="player-title">Aucun morceau</div>
+                                <div class="text-white-50 small" id="player-artist">Choisissez une piste</div>
+                                <span class="player-listeners" id="player-listeners">0K Écoutes</span>
+                            </div>
+
+                            <div class="player-main">
+                                <div class="player-controls">
+                                    <button class="control-btn" type="button" id="prev-track" aria-label="Précédent">⏮</button>
+                                    <button class="control-btn primary" type="button" id="play-toggle" aria-label="Lecture">▶</button>
+                                    <button class="control-btn" type="button" id="next-track" aria-label="Suivant">⏭</button>
+                                </div>
+
+                                <div class="player-progress">
+                                    <span class="player-time" id="current-time">0:00</span>
+                                    <div class="progress" aria-label="Progression de lecture">
+                                        <div class="progress-bar" role="progressbar" id="progress-bar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <span class="player-time" id="duration-time">0:00</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col-md-9">
-                            <p class="text-uppercase small text-secondary-light mb-2">Artiste</p>
-                            <h1 class="h2 mb-2 text-white">{{ profile.artistName }}</h1>
-                            <p class="text-white-50 mb-2">@{{ profile.slug }}</p>
-                            {% if profile.city or profile.country %}
-                                <p class="text-white-50 mb-0">{{ profile.city|default('') }}{% if profile.city and profile.country %} · {% endif %}{{ profile.country|default('') }}</p>
-                            {% endif %}
+                        <div class="player-volume">
+                            <span class="text-white-50">🔊</span>
+                            <input class="form-range" type="range" min="0" max="100" value="72" aria-label="Volume" id="volume-control" />
                         </div>
                     </div>
                 </div>
 
-                <div class="card-body p-4 p-lg-5">
-                    {% if profile.bio %}
-                        <div class="mb-4">
-                            <p class="text-uppercase small text-secondary-light mb-2">Bio</p>
-                            <p class="text-white-50 mb-0">{{ profile.bio }}</p>
-                        </div>
-                    {% endif %}
+                <section class="artist-albums-panel">
+                    <div class="artist-tracks-panel__header">
+                        <h2>Albums</h2>
+                        <span>Voir tout</span>
+                    </div>
 
-                    {% if tracks is empty %}
-                        <div class="border border-secondary rounded-4 p-4 text-center">
-                            <p class="text-white-50 mb-0">Cet artiste n’a pas encore publié de morceau.</p>
-                        </div>
-                    {% else %}
-                        <div class="row g-4">
-                            {% for track in tracks %}
-                                <div class="col-lg-6">
-                                    <article class="border border-secondary rounded-4 p-3 h-100">
-                                        {% if track.coverImageName %}
-                                            <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="img-fluid rounded mb-3" style="height: 220px; width: 100%; object-fit: cover;">
-                                        {% else %}
-                                            <div class="bg-dark border border-secondary rounded mb-3 d-flex align-items-center justify-content-center text-white-50" style="height: 220px; width: 100%;">
-                                                Pas de couverture
-                                            </div>
-                                        {% endif %}
-
-                                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
-                                            <h2 class="h5 text-white mb-0">{{ track.title }}</h2>
-                                            <span class="text-white-50 small">{{ track.createdAt|date('d/m/Y') }}</span>
-                                        </div>
-
-                                        {% if track.audioFileName %}
-                                            <audio controls class="w-100" preload="none">
-                                                <source src="{{ asset('uploads/tracks/audio/' ~ track.audioFileName) }}" type="audio/mpeg">
-                                                Votre navigateur ne supporte pas l’écoute audio.
-                                            </audio>
-                                        {% else %}
-                                            <p class="text-white-50 small mb-0">Aucun aperçu audio disponible.</p>
-                                        {% endif %}
-                                    </article>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
+                    <div class="artist-albums-grid">
+                        {% for track in tracks|slice(0, 5) %}
+                            <article class="artist-album-card">
+                                {% if track.coverImageName %}
+                                    <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="artist-album-card__cover">
+                                {% else %}
+                                    <div class="artist-album-card__cover artist-album-card__cover--placeholder">♪</div>
+                                {% endif %}
+                                <h3>{{ track.title }}</h3>
+                                <p>{{ profile.artistName }}</p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
         </div>
     </main>
 

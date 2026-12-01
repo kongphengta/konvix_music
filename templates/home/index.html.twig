@@ -68,7 +68,7 @@
         <section id="songs" class="music-showcase container-fluid px-4 px-lg-5">
             <div class="section-heading">
                 <div>
-                    <span class="section-tag">À l’écoute</span>
+                    <span class="section-tag">À l'écoute</span>
                     <h2 class="mt-3">Le son du moment</h2>
                 </div>
                 <a href="#upcoming" class="btn btn-outline-light btn-sm px-3">Voir la radio</a>
@@ -78,14 +78,14 @@
                 {% if tracks is not empty %}
                     {% for track in tracks %}
                         {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
-                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' }}">
+                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' }}" data-track-listeners="{{ track.listenCount }}">
                             <div class="track-cover">{{ loop.index <= 9 ? '0' ~ loop.index : loop.index }}</div>
                             <div class="track-info">
                                 <span class="track-title">{{ track.title }}</span>
                                 <span class="track-meta">{{ track.artistName }} • {{ track.createdAt|date('d/m/Y') }}</span>
                             </div>
                             <span class="play-badge">{{ track.artistCity }}</span>
-                            <span class="track-duration">{{ audioUrl ? 'À l’écoute' : 'Prêt' }}</span>
+                            <span class="track-duration">{{ audioUrl ? "À l'écoute" : 'Prêt' }}</span>
                             <button class="btn btn-link p-0 text-white-50 track-play-btn" type="button" aria-label="Lecture {{ track.title }}">▶</button>
                         </div>
                     {% endfor %}
@@ -113,6 +113,7 @@
                         <div class="player-meta">
                             <div class="fw-semibold text-white" id="player-title">Aucun morceau</div>
                             <div class="text-white-50 small" id="player-artist">Choisissez une piste</div>
+                            <span class="player-listeners" id="player-listeners">0K écoutes</span>
                         </div>
 
                         <div class="player-main">
