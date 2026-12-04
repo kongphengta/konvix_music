@@ -37,6 +37,38 @@ final class ArtistTrackController extends AbstractController
         }
     }
 
+    private function detectRejectedUpload(Request $request): ?string
+    {
+        $contentType = strtolower((string) $request->headers->get('Content-Type', ''));
+        if (!str_contains($contentType, 'multipart/form-data')) {
+            return null;
+        }
+
+        $token = (string) $request->request->get('_token', '');
+        if ('' !== $token) {
+            return null;
+        }
+
+        $contentLength = $request->headers->get('Content-Length');
+        $size = null !== $contentLength ? filter_var($contentLength, FILTER_VALIDATE_INT) : false;
+
+        if (false !== $size && $size > 80 * 1024 * 1024) {
+            return 'Le fichier envoyé est trop volumineux pour le serveur. Vérifiez la taille du fichier (80 Mo max pour l’audio, 8 Mo max pour la pochette).';
+        }
+
+        return 'La requête a été rejetée par le serveur avant validation du formulaire. Vérifiez la taille du fichier (80 Mo max pour l’audio, 8 Mo max pour la pochette).';
+    }
+
+    private function getAllowedTrackGenres(): array
+    {
+        return ['Afrobeat', 'Blues', 'Classique', 'Country', 'Dance', 'Electro', 'Funk', 'Gospel', 'Hip-Hop', 'House', 'Indie', 'Jazz', 'K-Pop', 'Latin', 'Metal', 'Pop', 'R&B', 'Reggae', 'Rock', 'Soul', 'Techno', 'World', 'Autre'];
+    }
+
+    private function getAllowedTrackLanguages(): array
+    {
+        return ['Français', 'English', 'Español', 'Deutsch', 'Português', 'Italiano', 'العربية', '日本語', '한국어', 'Русский', '中文', 'हिन्दी', 'Autre'];
+    }
+
     #[Route('/artist/{slug}', name: 'app_artist_public', methods: ['GET'], requirements: ['slug' => '^(?!(?:dashboard|profile|tracks)$)[a-z0-9-]+$'])]
     public function publicProfile(string $slug, EntityManagerInterface $entityManager): Response
     {
@@ -107,9 +139,19 @@ final class ArtistTrackController extends AbstractController
         $errors = [];
         $formData = [
             'title' => $track->getTitle() ?? '',
+            'genre' => $track->getGenre() ?? '',
+            'description' => $track->getDescription() ?? '',
+            'language' => $track->getLanguage() ?? '',
         ];
 
         if ($request->isMethod('POST')) {
+            $uploadIssue = $this->detectRejectedUpload($request);
+            if (null !== $uploadIssue) {
+                $this->addFlash('error', $uploadIssue);
+
+                return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
+            }
+
             $token = (string) $request->request->get('_token', '');
             if (!$this->isCsrfTokenValid('edit_track_' . $track->getId(), $token)) {
                 $this->addFlash('error', 'La session a expiré. Merci de réessayer.');
@@ -118,11 +160,26 @@ final class ArtistTrackController extends AbstractController
             }
 
             $formData['title'] = trim((string) $request->request->get('title', ''));
+            $formData['genre'] = trim((string) $request->request->get('genre', ''));
+            $formData['description'] = trim((string) $request->request->get('description', ''));
+            $formData['language'] = trim((string) $request->request->get('language', ''));
             $audioFile = $request->files->get('audioFile');
             $coverImage = $request->files->get('coverImage');
 
             if ('' === $formData['title']) {
                 $errors[] = 'Le titre du morceau est obligatoire.';
+            }
+
+            if ('' !== $formData['genre'] && !in_array($formData['genre'], $this->getAllowedTrackGenres(), true)) {
+                $errors[] = 'Le genre sélectionné n’est pas valide.';
+            }
+
+            if ('' !== $formData['language'] && !in_array($formData['language'], $this->getAllowedTrackLanguages(), true)) {
+                $errors[] = 'La langue sélectionnée n’est pas valide.';
+            }
+
+            if (mb_strlen($formData['description']) > 1500) {
+                $errors[] = 'La description ne doit pas dépasser 1500 caractères.';
             }
 
             if ($audioFile && !$audioFile->isValid()) {
@@ -154,13 +211,16 @@ final class ArtistTrackController extends AbstractController
                     $errors[] = 'La pochette doit être une image JPG, PNG ou WebP.';
                 }
 
-                if ($coverImage->getSize() > 5 * 1024 * 1024) {
-                    $errors[] = 'La pochette ne doit pas dépasser 5 Mo.';
+                if ($coverImage->getSize() > 8 * 1024 * 1024) {
+                    $errors[] = 'La pochette ne doit pas dépasser 8 Mo.';
                 }
             }
 
             if ([] === $errors) {
                 $track->setTitle($formData['title']);
+                $track->setGenre('' === $formData['genre'] ? null : $formData['genre']);
+                $track->setDescription('' === $formData['description'] ? null : $formData['description']);
+                $track->setLanguage('' === $formData['language'] ? null : $formData['language']);
 
                 if ($audioFile) {
                     $this->deleteUploadedFile($track->getAudioFileName(), __DIR__ . '/../../public/uploads/tracks/audio');
@@ -214,9 +274,19 @@ final class ArtistTrackController extends AbstractController
         $errors = [];
         $formData = [
             'title' => '',
+            'genre' => '',
+            'description' => '',
+            'language' => '',
         ];
 
         if ($request->isMethod('POST')) {
+            $uploadIssue = $this->detectRejectedUpload($request);
+            if (null !== $uploadIssue) {
+                $this->addFlash('error', $uploadIssue);
+
+                return $this->redirectToRoute('app_artist_tracks', [], Response::HTTP_SEE_OTHER);
+            }
+
             $token = (string) $request->request->get('_token', '');
             if (!$this->isCsrfTokenValid('create_track', $token)) {
                 $this->addFlash('error', 'La session a expiré. Merci de réessayer.');
@@ -225,11 +295,26 @@ final class ArtistTrackController extends AbstractController
             }
 
             $formData['title'] = trim((string) $request->request->get('title', ''));
+            $formData['genre'] = trim((string) $request->request->get('genre', ''));
+            $formData['description'] = trim((string) $request->request->get('description', ''));
+            $formData['language'] = trim((string) $request->request->get('language', ''));
             $audioFile = $request->files->get('audioFile');
             $coverImage = $request->files->get('coverImage');
 
             if ('' === $formData['title']) {
                 $errors[] = 'Le titre du morceau est obligatoire.';
+            }
+
+            if ('' !== $formData['genre'] && !in_array($formData['genre'], $this->getAllowedTrackGenres(), true)) {
+                $errors[] = 'Le genre sélectionné n’est pas valide.';
+            }
+
+            if ('' !== $formData['language'] && !in_array($formData['language'], $this->getAllowedTrackLanguages(), true)) {
+                $errors[] = 'La langue sélectionnée n’est pas valide.';
+            }
+
+            if (mb_strlen($formData['description']) > 1500) {
+                $errors[] = 'La description ne doit pas dépasser 1500 caractères.';
             }
 
             if (!$audioFile) {
@@ -268,8 +353,8 @@ final class ArtistTrackController extends AbstractController
                     $errors[] = 'La pochette doit être une image JPG, PNG ou WebP.';
                 }
 
-                if ($coverImage->getSize() > 5 * 1024 * 1024) {
-                    $errors[] = 'La pochette ne doit pas dépasser 5 Mo.';
+                if ($coverImage->getSize() > 8 * 1024 * 1024) {
+                    $errors[] = 'La pochette ne doit pas dépasser 8 Mo.';
                 }
             }
 
@@ -277,6 +362,9 @@ final class ArtistTrackController extends AbstractController
                 $track = new Track();
                 $track->setArtist($user);
                 $track->setTitle($formData['title']);
+                $track->setGenre('' === $formData['genre'] ? null : $formData['genre']);
+                $track->setDescription('' === $formData['description'] ? null : $formData['description']);
+                $track->setLanguage('' === $formData['language'] ? null : $formData['language']);
 
                 if ($audioFile) {
                     $track->setAudioFile($audioFile);

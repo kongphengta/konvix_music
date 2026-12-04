@@ -48,7 +48,22 @@
 
                                     <div class="p-3">
                                         <h2 class="h6 text-white mb-1 text-truncate">{{ track.title }}</h2>
-                                        <p class="text-white-50 small mb-3">{{ track.createdAt|date('d/m/Y à H:i') }}</p>
+                                        <p class="text-white-50 small mb-2">{{ track.createdAt|date('d/m/Y à H:i') }}</p>
+
+                                        {% if track.genre or track.language %}
+                                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                                {% if track.genre %}
+                                                    <span class="badge rounded-pill bg-secondary-subtle text-white">{{ track.genre }}</span>
+                                                {% endif %}
+                                                {% if track.language %}
+                                                    <span class="badge rounded-pill border border-light-subtle text-white-50">{{ track.language }}</span>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+
+                                        {% if track.description %}
+                                            <p class="text-white-50 small mb-3">{{ track.description|striptags|slice(0, 110) }}{% if track.description|striptags|length > 110 %}...{% endif %}</p>
+                                        {% endif %}
 
                                         {% if track.audioFileName %}
                                             <audio controls class="w-100 mb-3" style="height: 32px;">

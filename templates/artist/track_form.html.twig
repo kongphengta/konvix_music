@@ -52,6 +52,63 @@
                                     <input type="text" class="form-control form-control-lg auth-input" id="title" name="title" value="{{ formData.title|default('') }}" placeholder="Midnight Echo" required>
                                 </div>
 
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="genre" class="form-label text-white-50">Genre musical</label>
+                                        <select class="form-select form-select-lg auth-input" id="genre" name="genre">
+                                            <option value="">-- Sélectionner --</option>
+                                            <option value="Afrobeat" {{ (formData.genre|default(track.genre ?? '')) == 'Afrobeat' ? 'selected' : '' }}>Afrobeat</option>
+                                            <option value="Blues" {{ (formData.genre|default(track.genre ?? '')) == 'Blues' ? 'selected' : '' }}>Blues</option>
+                                            <option value="Classique" {{ (formData.genre|default(track.genre ?? '')) == 'Classique' ? 'selected' : '' }}>Classique</option>
+                                            <option value="Country" {{ (formData.genre|default(track.genre ?? '')) == 'Country' ? 'selected' : '' }}>Country</option>
+                                            <option value="Dance" {{ (formData.genre|default(track.genre ?? '')) == 'Dance' ? 'selected' : '' }}>Dance</option>
+                                            <option value="Electro" {{ (formData.genre|default(track.genre ?? '')) == 'Electro' ? 'selected' : '' }}>Electro</option>
+                                            <option value="Funk" {{ (formData.genre|default(track.genre ?? '')) == 'Funk' ? 'selected' : '' }}>Funk</option>
+                                            <option value="Gospel" {{ (formData.genre|default(track.genre ?? '')) == 'Gospel' ? 'selected' : '' }}>Gospel</option>
+                                            <option value="Hip-Hop" {{ (formData.genre|default(track.genre ?? '')) == 'Hip-Hop' ? 'selected' : '' }}>Hip-Hop</option>
+                                            <option value="House" {{ (formData.genre|default(track.genre ?? '')) == 'House' ? 'selected' : '' }}>House</option>
+                                            <option value="Indie" {{ (formData.genre|default(track.genre ?? '')) == 'Indie' ? 'selected' : '' }}>Indie</option>
+                                            <option value="Jazz" {{ (formData.genre|default(track.genre ?? '')) == 'Jazz' ? 'selected' : '' }}>Jazz</option>
+                                            <option value="K-Pop" {{ (formData.genre|default(track.genre ?? '')) == 'K-Pop' ? 'selected' : '' }}>K-Pop</option>
+                                            <option value="Latin" {{ (formData.genre|default(track.genre ?? '')) == 'Latin' ? 'selected' : '' }}>Latin</option>
+                                            <option value="Metal" {{ (formData.genre|default(track.genre ?? '')) == 'Metal' ? 'selected' : '' }}>Metal</option>
+                                            <option value="Pop" {{ (formData.genre|default(track.genre ?? '')) == 'Pop' ? 'selected' : '' }}>Pop</option>
+                                            <option value="R&B" {{ (formData.genre|default(track.genre ?? '')) == 'R&B' ? 'selected' : '' }}>R&B</option>
+                                            <option value="Reggae" {{ (formData.genre|default(track.genre ?? '')) == 'Reggae' ? 'selected' : '' }}>Reggae</option>
+                                            <option value="Rock" {{ (formData.genre|default(track.genre ?? '')) == 'Rock' ? 'selected' : '' }}>Rock</option>
+                                            <option value="Soul" {{ (formData.genre|default(track.genre ?? '')) == 'Soul' ? 'selected' : '' }}>Soul</option>
+                                            <option value="Techno" {{ (formData.genre|default(track.genre ?? '')) == 'Techno' ? 'selected' : '' }}>Techno</option>
+                                            <option value="World" {{ (formData.genre|default(track.genre ?? '')) == 'World' ? 'selected' : '' }}>World</option>
+                                            <option value="Autre" {{ (formData.genre|default(track.genre ?? '')) == 'Autre' ? 'selected' : '' }}>Autre</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="language" class="form-label text-white-50">Langue</label>
+                                        <select class="form-select form-select-lg auth-input" id="language" name="language">
+                                            <option value="">-- Sélectionner --</option>
+                                            <option value="Français" {{ (formData.language|default(track.language ?? '')) == 'Français' ? 'selected' : '' }}>Français</option>
+                                            <option value="English" {{ (formData.language|default(track.language ?? '')) == 'English' ? 'selected' : '' }}>English</option>
+                                            <option value="Español" {{ (formData.language|default(track.language ?? '')) == 'Español' ? 'selected' : '' }}>Español</option>
+                                            <option value="Deutsch" {{ (formData.language|default(track.language ?? '')) == 'Deutsch' ? 'selected' : '' }}>Deutsch</option>
+                                            <option value="Português" {{ (formData.language|default(track.language ?? '')) == 'Português' ? 'selected' : '' }}>Português</option>
+                                            <option value="Italiano" {{ (formData.language|default(track.language ?? '')) == 'Italiano' ? 'selected' : '' }}>Italiano</option>
+                                            <option value="العربية" {{ (formData.language|default(track.language ?? '')) == 'العربية' ? 'selected' : '' }}>العربية</option>
+                                            <option value="日本語" {{ (formData.language|default(track.language ?? '')) == '日本語' ? 'selected' : '' }}>日本語</option>
+                                            <option value="한국어" {{ (formData.language|default(track.language ?? '')) == '한국어' ? 'selected' : '' }}>한국어</option>
+                                            <option value="Русский" {{ (formData.language|default(track.language ?? '')) == 'Русский' ? 'selected' : '' }}>Русский</option>
+                                            <option value="中文" {{ (formData.language|default(track.language ?? '')) == '中文' ? 'selected' : '' }}>中文</option>
+                                            <option value="हिन्दी" {{ (formData.language|default(track.language ?? '')) == 'हिन्दी' ? 'selected' : '' }}>हिन्दी</option>
+                                            <option value="Autre" {{ (formData.language|default(track.language ?? '')) == 'Autre' ? 'selected' : '' }}>Autre</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3 mt-3">
+                                    <label for="description" class="form-label text-white-50">Description</label>
+                                    <textarea class="form-control auth-input" id="description" name="description" rows="5" placeholder="Décrivez votre morceau, son ambiance, son inspiration..." maxlength="1500">{{ formData.description|default(track.description ?? '') }}</textarea>
+                                </div>
+
                                 <div class="mb-3">
                                     <label for="audioFile" class="form-label text-white-50">Fichier audio {% if not isEdit %}<span class="text-danger">*</span>{% endif %}</label>
                                     <div class="file-upload-wrapper">
@@ -70,7 +127,7 @@
                                     <label for="coverImage" class="form-label text-white-50">Pochette (optionnelle)</label>
                                     <div class="file-upload-wrapper">
                                         <input type="file" class="form-control form-control-lg auth-input" id="coverImage" name="coverImage" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-file-input="cover">
-                                        <small class="text-white-50 d-block mt-2">Format accepté: JPG, PNG, WebP (max 5 Mo)</small>
+                                        <small class="text-white-50 d-block mt-2">Format accepté: JPG, PNG, WebP (max 8 Mo)</small>
                                         {% if isEdit and track.coverImageName %}
                                             <small class="text-info d-block mt-2">Pochette actuelle: {{ track.coverImageName }}</small>
                                         {% endif %}
