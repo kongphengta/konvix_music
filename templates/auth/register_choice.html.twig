@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konvix Music | Choisir un compte{% endblock %}
+
+{% block body %}
+    {% include '_partials/header.html.twig' %}
+
+    <main class="auth-shell">
+        <div class="container py-5 py-lg-6">
+            <div class="row justify-content-center align-items-center g-4">
+                <div class="col-12 col-lg-8">
+                    <div class="auth-card">
+                        <div class="card-body p-4 p-lg-5 text-center">
+                            <div class="mb-4">
+                                <p class="text-uppercase small text-secondary-light mb-2">Créer un compte</p>
+                                <h1 class="h2 mb-3 text-white">Choisissez votre profil</h1>
+                                <p class="text-secondary-light mb-0">
+                                    La première inscription vous permet de choisir le type de compte qui vous convient.
+                                </p>
+                            </div>
+
+                            <div class="row g-3 justify-content-center">
+                                <div class="col-12 col-md-6">
+                                    <a href="{{ path('app_register_listener') }}" class="d-block text-decoration-none p-4 rounded-4 border border-light-subtle h-100 auth-role-card auth-role-card--listener">
+                                        <div class="mb-3 fs-1">🎧</div>
+                                        <h2 class="h4 text-white mb-2">Auditeur</h2>
+                                        <p class="mb-0 text-white-50">
+                                            Écoutez, suivez vos artistes favoris et découvrez de nouvelles sorties.
+                                        </p>
+                                    </a>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <a href="{{ path('app_register_artist') }}" class="d-block text-decoration-none p-4 rounded-4 border border-primary-subtle h-100 auth-role-card auth-role-card--artist">
+                                        <div class="mb-3 fs-1">🎵</div>
+                                        <h2 class="h4 text-white mb-2">Artiste</h2>
+                                        <p class="mb-0 text-white-50">
+                                            Publiez votre musique, bâtissez votre identité et développez votre audience.
+                                        </p>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <p class="text-center text-white-50 mt-4 mb-0 small">
+                                Vous avez déjà un compte ? <a href="{{ path('app_login') }}" class="text-decoration-none link-primary">Se connecter</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% include '_partials/footer.html.twig' %}
+{% endblock %}

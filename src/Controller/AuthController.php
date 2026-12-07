@@ -68,8 +68,14 @@ final class AuthController extends AbstractController
         }
     }
 
-    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
-    public function register(
+    #[Route('/register', name: 'app_register', methods: ['GET'])]
+    public function registerChoice(): Response
+    {
+        return $this->render('auth/register_choice.html.twig');
+    }
+
+    #[Route('/register/artist', name: 'app_register_artist', methods: ['GET', 'POST'])]
+    public function registerArtist(
         Request $request,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
@@ -173,6 +179,7 @@ final class AuthController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         UserPasswordHasherInterface $passwordHasher,
+        MailerInterface $mailer,
     ): Response {
         $errors = [];
         $formData = [
@@ -208,25 +215,41 @@ final class AuthController extends AbstractController
                 $errors[] = 'Les deux mots de passe ne correspondent pas.';
             }
 
-            if ('' !== $formData['email'] && $entityManager->getRepository(User::class)->findOneBy(['email' => $formData['email']])) {
+            $existingUserByEmail = '' !== $formData['email'] ? $entityManager->getRepository(User::class)->findOneBy(['email' => $formData['email']]) : null;
+            if ($existingUserByEmail && $existingUserByEmail->isVerified()) {
                 $errors[] = 'Cette adresse email est déjà utilisée.';
             }
 
             if ([] === $errors) {
-                $user = new User();
+                $user = $existingUserByEmail ?? new User();
                 $user->setFirstName($formData['firstName']);
                 $user->setLastName($formData['lastName']);
                 $user->setUsername($this->generateListenerUsername($formData['firstName'], $formData['lastName'], $entityManager));
                 $user->setEmail($formData['email']);
                 $user->setPassword($passwordHasher->hashPassword($user, $password));
                 $user->setRoles(['ROLE_LISTENER']);
+                $user->setIsVerified(false);
 
                 $entityManager->persist($user);
+
+                foreach ($user->getVerificationCodes() as $verificationCode) {
+                    if (!$verificationCode->isUsed()) {
+                        $verificationCode->setIsUsed(true);
+                    }
+                }
+
+                $verificationData = $this->createVerificationForUser($user, $mailer);
+                $verification = $verificationData['verification'];
+                $entityManager->persist($verification);
                 $entityManager->flush();
 
-                $this->addFlash('success', 'Votre compte auditeur a bien été créé.');
+                if ($verificationData['sent']) {
+                    $this->addFlash('success', 'Votre compte auditeur a bien été créé. Un code de vérification a été envoyé par email.');
+                } else {
+                    $this->addFlash('warning', 'Votre compte auditeur a bien été créé, mais l’envoi par email a échoué. Merci de vérifier votre adresse email ou de demander un nouveau code.');
+                }
 
-                return $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_verify', ['email' => $user->getEmail()], Response::HTTP_SEE_OTHER);
             }
         }
 
@@ -334,7 +357,13 @@ final class AuthController extends AbstractController
                         $session->set('verified_artist_id', $user->getId());
                         $session->save();
 
-                        $this->addFlash('success', 'Votre compte artiste a été vérifié avec succès.');
+                        $this->addFlash('success', $user->getRoles() === ['ROLE_LISTENER']
+                            ? 'Votre compte auditeur a été vérifié avec succès.'
+                            : 'Votre compte artiste a été vérifié avec succès.');
+
+                        if (in_array('ROLE_LISTENER', $user->getRoles(), true)) {
+                            return $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
+                        }
 
                         return $this->redirectToRoute('app_artist_profile', [], Response::HTTP_SEE_OTHER);
                     }

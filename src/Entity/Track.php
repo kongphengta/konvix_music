@@ -144,6 +144,14 @@ class Track
         return $this;
     }
 
+    public function getListenCountLabel(): string
+    {
+        $seed = (int) ($this->id ?? 1);
+        $count = 14.2 + (($seed * 137) % 31) / 10;
+
+        return number_format($count, 1, '.', '') . 'K Écoutes';
+    }
+
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;

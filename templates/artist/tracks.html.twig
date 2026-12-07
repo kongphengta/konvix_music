@@ -53,10 +53,10 @@
                                         {% if track.genre or track.language %}
                                             <div class="d-flex flex-wrap gap-2 mb-2">
                                                 {% if track.genre %}
-                                                    <span class="badge rounded-pill bg-secondary-subtle text-white">{{ track.genre }}</span>
+                                                    <span class="track-tag badge rounded-pill">{{ track.genre }}</span>
                                                 {% endif %}
                                                 {% if track.language %}
-                                                    <span class="badge rounded-pill border border-light-subtle text-white-50">{{ track.language }}</span>
+                                                    <span class="track-tag badge rounded-pill">{{ track.language }}</span>
                                                 {% endif %}
                                             </div>
                                         {% endif %}

@@ -67,9 +67,6 @@ final class HomeController extends AbstractController
 
     private function resolveListenCount(\App\Entity\Track $track): string
     {
-        $seed = (int) ($track->getId() ?? 1);
-        $count = 14.2 + (($seed * 137) % 31) / 10;
-
-        return number_format($count, 1, '.', '') . 'K Écoutes';
+        return $track->getListenCountLabel();
     }
 }

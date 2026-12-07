@@ -16,7 +16,7 @@ const initHomePlayer = () => {
         return;
     }
 
-    const rows = [...playlistRoot.querySelectorAll('.track-row')];
+    const rows = [...playlistRoot.querySelectorAll('.artist-track-row, .track-row')];
 
     if (rows.length === 0) {
         return;
@@ -48,6 +48,37 @@ const initHomePlayer = () => {
         const secs = wholeSeconds % 60;
 
         return `${minutes}:${String(secs).padStart(2, '0')}`;
+    };
+
+    const parseListenValue = (rawValue) => {
+        const normalized = String(rawValue ?? '0K Écoutes').trim();
+        const match = normalized.match(/(\d+(?:[.,]\d+)?)([KMB]?)/i);
+
+        if (!match) {
+            return { value: 0, unit: 'K' };
+        }
+
+        const numericValue = Number.parseFloat(match[1].replace(',', '.'));
+        const unit = (match[2] || 'K').toUpperCase();
+
+        return {
+            value: unit === 'M' ? numericValue * 1000 : numericValue,
+            unit,
+        };
+    };
+
+    const formatListenValue = (value, unit = 'K') => {
+        const safeValue = Number.isFinite(value) ? value : 0;
+        const normalizedUnit = (unit || 'K').toUpperCase();
+
+        if (normalizedUnit === 'M') {
+            const displayValue = safeValue >= 1000 ? (safeValue / 1000).toFixed(1).replace(/\.0$/, '') : (safeValue / 1000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+            return `${displayValue}M Écoutes`;
+        }
+
+        const displayValue = safeValue >= 100 ? safeValue.toFixed(0) : safeValue.toFixed(1).replace(/\.0$/, '');
+
+        return `${displayValue}K Écoutes`;
     };
 
     const setPlayerFallback = (label = 'Aucun morceau', artist = 'Choisissez une piste') => {
@@ -117,11 +148,12 @@ const initHomePlayer = () => {
         const artist = row.dataset.trackArtist || 'Artiste';
         const url = row.dataset.trackUrl || '';
         const cover = row.dataset.trackCover || '';
-        const listeners = row.dataset.trackListeners || '0K Écoutes';
+        const listenersValue = row.dataset.trackListeners || '0K Écoutes';
+        const { value, unit } = parseListenValue(listenersValue);
 
         titleEl.textContent = title;
         artistEl.textContent = artist;
-        listenersEl.textContent = listeners;
+        listenersEl.textContent = formatListenValue(value, unit);
         setCoverArt(cover);
 
         if (!url) {
@@ -145,8 +177,8 @@ const initHomePlayer = () => {
         }
     };
 
-    rows.forEach((row, index) => {
-        row.addEventListener('click', (event) => {
+    const attachTrackClickHandlers = (trackElement, index) => {
+        trackElement.addEventListener('click', (event) => {
             if (event.target.closest('button')) {
                 return;
             }
@@ -154,7 +186,7 @@ const initHomePlayer = () => {
             setTrack(index, true);
         });
 
-        const playButton = row.querySelector('.track-play-btn');
+        const playButton = trackElement.querySelector('.track-play-btn');
 
         if (playButton) {
             playButton.addEventListener('click', (event) => {
@@ -162,6 +194,26 @@ const initHomePlayer = () => {
                 setTrack(index, true);
             });
         }
+    };
+
+    rows.forEach((row, index) => {
+        attachTrackClickHandlers(row, index);
+    });
+
+    const albumCards = [...document.querySelectorAll('.artist-album-card')];
+    albumCards.forEach((card, index) => {
+        const targetIndex = rows.findIndex((row) => row.dataset.trackTitle === card.dataset.trackTitle && row.dataset.trackArtist === card.dataset.trackArtist);
+        const playIndex = targetIndex !== -1 ? targetIndex : index % rows.length;
+
+        card.addEventListener('click', (event) => {
+            if (event.target.closest('button')) {
+                return;
+            }
+
+            if (rows[playIndex] && rows[playIndex].dataset.trackUrl) {
+                setTrack(playIndex, true);
+            }
+        });
     });
 
     playToggle.addEventListener('click', () => {
@@ -173,6 +225,12 @@ const initHomePlayer = () => {
             }
 
             return;
+        }
+
+        const row = rows[currentIndex];
+        if (row) {
+            const { value, unit } = parseListenValue(row.dataset.trackListeners || '0K Écoutes');
+            listenersEl.textContent = formatListenValue(value, unit);
         }
 
         if (audio.paused) {
