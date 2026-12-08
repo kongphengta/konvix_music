@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Konvix Music | Choisir un compte{% endblock %}
+{% block title %}Konvix Music | Choose an account{% endblock %}
 
 {% block body %}
     {% include '_partials/header.html.twig' %}
@@ -12,10 +12,10 @@
                     <div class="auth-card">
                         <div class="card-body p-4 p-lg-5 text-center">
                             <div class="mb-4">
-                                <p class="text-uppercase small text-secondary-light mb-2">Créer un compte</p>
-                                <h1 class="h2 mb-3 text-white">Choisissez votre profil</h1>
+                                <p class="text-uppercase small text-secondary-light mb-2">Create an account</p>
+                                <h1 class="h2 mb-3 text-white">Choose your profile</h1>
                                 <p class="text-secondary-light mb-0">
-                                    La première inscription vous permet de choisir le type de compte qui vous convient.
+                                    Choose the account type that best suits how you want to use Konvix Music.
                                 </p>
                             </div>
 
@@ -23,9 +23,9 @@
                                 <div class="col-12 col-md-6">
                                     <a href="{{ path('app_register_listener') }}" class="d-block text-decoration-none p-4 rounded-4 border border-light-subtle h-100 auth-role-card auth-role-card--listener">
                                         <div class="mb-3 fs-1">🎧</div>
-                                        <h2 class="h4 text-white mb-2">Auditeur</h2>
+                                        <h2 class="h4 text-white mb-2">Listener</h2>
                                         <p class="mb-0 text-white-50">
-                                            Écoutez, suivez vos artistes favoris et découvrez de nouvelles sorties.
+                                            Listen, follow your favorite artists, and discover new releases.
                                         </p>
                                     </a>
                                 </div>
@@ -33,16 +33,16 @@
                                 <div class="col-12 col-md-6">
                                     <a href="{{ path('app_register_artist') }}" class="d-block text-decoration-none p-4 rounded-4 border border-primary-subtle h-100 auth-role-card auth-role-card--artist">
                                         <div class="mb-3 fs-1">🎵</div>
-                                        <h2 class="h4 text-white mb-2">Artiste</h2>
+                                        <h2 class="h4 text-white mb-2">Artist</h2>
                                         <p class="mb-0 text-white-50">
-                                            Publiez votre musique, bâtissez votre identité et développez votre audience.
+                                            Publish your music, build your identity, and grow your audience.
                                         </p>
                                     </a>
                                 </div>
                             </div>
 
                             <p class="text-center text-white-50 mt-4 mb-0 small">
-                                Vous avez déjà un compte ? <a href="{{ path('app_login') }}" class="text-decoration-none link-primary">Se connecter</a>
+                                Already have an account? <a href="{{ path('app_login') }}" class="text-decoration-none link-primary">Log in</a>
                             </p>
                         </div>
                     </div>

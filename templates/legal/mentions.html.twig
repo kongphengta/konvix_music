@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mentions légales | Konvix Music{% endblock %}
+{% block title %}Legal Notice | Konvix Music{% endblock %}
 
 {% block body %}
     {% include '_partials/header.html.twig' %}
@@ -9,28 +9,37 @@
         <div class="row justify-content-center">
             <div class="col-lg-9">
                 <div class="bg-dark border border-secondary rounded-4 p-4 p-lg-5">
-                    <p class="text-uppercase small text-secondary mb-3">Informations légales</p>
-                    <h1 class="display-6 fw-bold mb-4">Mentions légales</h1>
+                    <p class="text-uppercase small text-secondary mb-3">Legal information</p>
+                    <h1 class="display-6 fw-bold mb-4">Legal Notice</h1>
 
-                    <p>Konvix Music est une plateforme de mise en relation et de diffusion dédiée aux artistes, producteurs et auditeurs.</p>
-                    <p>Le site est édité par Konvix Music, dont les informations d’identification, la forme juridique, l’adresse postale et les moyens de contact doivent être renseignés dans le cadre de votre activité et de votre conformité légale.</p>
+                    <p>Konvix Music is a platform dedicated to the publication, discovery, and promotion of music by independent artists, producers, and listeners.</p>
 
-                    <h2 class="h4 mt-4">1. Éditeur du site</h2>
-                    <p>Le site est exploité par Konvix Music.<br>
-                    E-mail : contact@konvixmusic.com<br>
-                    Responsabilité éditoriale : la société ou l’éditeur responsable doit être clairement indiqué sur le site.</p>
+                    <h2 class="h4 mt-4">1. Website Publisher</h2>
+                    <p>
+                        Konvix Music is operated as a sole proprietorship by Kongphengta Roland (Vixay).<br>
+                        Address: 30 allée des Romarins, Montée de la Belle France, 13015 Marseille, France.<br>
+                        SIRET: 538 566 134 00028<br>
+                        VAT number: FR66538566134<br>
+                        Email: <a href="mailto:admin@konvixmusic.com" class="text-white">admin@konvixmusic.com</a><br>
+                        Publication director: Kongphengta Roland (Vixay)
+                    </p>
 
-                    <h2 class="h4 mt-4">2. Hébergement</h2>
-                    <p>Le site est hébergé sur un serveur professionnel et sécurisé. Les informations d’hébergement doivent être visibles dans les mentions légales ou dans la page dédiée.</p>
+                    <h2 class="h4 mt-4">2. Hosting</h2>
+                    <p>
+                        The website is hosted by IONOS SARL.<br>
+                        7 place de la Gare, 57200 Sarreguemines, France.<br>
+                        Phone: +33 9 70 80 89 11<br>
+                        Website: <a href="https://www.ionos.fr/" class="text-white" target="_blank" rel="noopener noreferrer">www.ionos.fr</a>
+                    </p>
 
-                    <h2 class="h4 mt-4">3. Propriété intellectuelle</h2>
-                    <p>Tous les contenus du site (textes, visuels, audio, logo, interface, code, éléments graphiques) sont protégés par le droit d’auteur et les droits de propriété intellectuelle. Toute reproduction, représentation ou exploitation partielle ou totale est interdite sans autorisation préalable.</p>
+                    <h2 class="h4 mt-4">3. Intellectual Property</h2>
+                    <p>All website content, including text, images, audio, logos, interface elements, source code, and graphics, is protected by copyright and other applicable intellectual property laws. Any full or partial reproduction, representation, distribution, or use without prior authorization is prohibited.</p>
 
-                    <h2 class="h4 mt-4">4. Responsabilité</h2>
-                    <p>Konvix Music s’efforce de fournir des informations fiables et à jour. Toutefois, la société ne peut garantir l’absence totale d’erreurs, de modifications, de suppressions ou de coupures de service. L’utilisateur reconnaît utiliser le site sous sa responsabilité exclusive.</p>
+                    <h2 class="h4 mt-4">4. Liability</h2>
+                    <p>Konvix Music strives to provide accurate and up-to-date information. However, uninterrupted availability and the absence of errors, content changes, removals, or service interruptions cannot be guaranteed. Users access and use the website at their own responsibility, subject to applicable law.</p>
 
                     <h2 class="h4 mt-4">5. Contact</h2>
-                    <p>Pour toute demande concernant le site ou le traitement de vos données, vous pouvez nous contacter via le formulaire de contact ou à l’adresse e-mail indiquée ci-dessus.</p>
+                    <p>For questions concerning the website or your personal data, contact us through the <a href="{{ path('app_contact') }}" class="text-white">Contact us</a> page or by email at <a href="mailto:admin@konvixmusic.com" class="text-white">admin@konvixmusic.com</a>.</p>
                 </div>
             </div>
         </div>
