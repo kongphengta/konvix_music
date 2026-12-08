@@ -26,7 +26,7 @@ final class HomeController extends AbstractController
                 'audioFileName' => $track->getAudioFileName(),
                 'coverFileName' => $track->getCoverImageName(),
                 'artistName' => $this->resolveArtistName($artist, $artistProfile),
-                'artistCity' => $artistProfile?->getCity() ?? '',
+                'artistLocation' => $this->resolveArtistLocation($artistProfile),
                 'createdAt' => $track->getCreatedAt(),
                 'listenCount' => $this->resolveListenCount($track),
             ];
@@ -63,6 +63,37 @@ final class HomeController extends AbstractController
         }
 
         return 'Artiste';
+    }
+
+    private function resolveArtistLocation(?\App\Entity\ArtistProfile $artistProfile): string
+    {
+        if ($artistProfile === null) {
+            return '';
+        }
+
+        $city = trim((string) $artistProfile->getCity());
+        $country = trim((string) $artistProfile->getCountry());
+
+        if ($city !== '' && $country !== '') {
+            return sprintf('%s-%s', $this->normalizeLocationToken($city), $this->normalizeLocationToken($country));
+        }
+
+        if ($city !== '') {
+            return $this->normalizeLocationToken($city);
+        }
+
+        if ($country !== '') {
+            return $this->normalizeLocationToken($country);
+        }
+
+        return '';
+    }
+
+    private function normalizeLocationToken(string $value): string
+    {
+        $normalized = preg_replace('/\s+/', '-', trim($value));
+
+        return strtoupper((string) $normalized);
     }
 
     private function resolveListenCount(\App\Entity\Track $track): string

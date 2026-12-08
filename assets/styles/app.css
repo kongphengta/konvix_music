@@ -749,15 +749,22 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-width: 150px;
+    max-width: 180px;
+    width: 100%;
     border-radius: 999px;
-    min-width: 110px;
-    padding: 0.5rem 0.9rem;
-    background: rgba(139, 92, 246, 0.14);
-    border: 1px solid rgba(139, 92, 246, 0.25);
-    color: #ddd6fe;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    padding: 0.65rem 1rem;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(96, 165, 250, 0.12));
+    border: 1px solid rgba(167, 139, 250, 0.38);
+    color: #f5f3ff;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px rgba(79, 70, 229, 0.12);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .track-duration {

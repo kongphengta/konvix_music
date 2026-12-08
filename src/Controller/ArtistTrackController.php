@@ -69,6 +69,11 @@ final class ArtistTrackController extends AbstractController
         return ['Français', 'English', 'Español', 'Deutsch', 'Português', 'Italiano', 'العربية', '日本語', '한국어', 'Русский', '中文', 'हिन्दी', 'Autre'];
     }
 
+    private function getAllowedTrackPlaylists(): array
+    {
+        return ['Featured', 'New Releases', 'Daily Mix', 'Deep Cuts', 'Chill', 'Night Drive', 'Workout', 'Underground', 'Acoustic', 'Global', 'Fresh Finds'];
+    }
+
     #[Route('/artist/{slug}', name: 'app_artist_public', methods: ['GET'], requirements: ['slug' => '^(?!(?:dashboard|profile|tracks)$)[a-z0-9-]+$'])]
     public function publicProfile(string $slug, EntityManagerInterface $entityManager): Response
     {
@@ -140,6 +145,7 @@ final class ArtistTrackController extends AbstractController
         $formData = [
             'title' => $track->getTitle() ?? '',
             'genre' => $track->getGenre() ?? '',
+            'playlist' => $track->getPlaylist() ?? '',
             'description' => $track->getDescription() ?? '',
             'language' => $track->getLanguage() ?? '',
         ];
@@ -161,6 +167,7 @@ final class ArtistTrackController extends AbstractController
 
             $formData['title'] = trim((string) $request->request->get('title', ''));
             $formData['genre'] = trim((string) $request->request->get('genre', ''));
+            $formData['playlist'] = trim((string) $request->request->get('playlist', ''));
             $formData['description'] = trim((string) $request->request->get('description', ''));
             $formData['language'] = trim((string) $request->request->get('language', ''));
             $audioFile = $request->files->get('audioFile');
@@ -172,6 +179,10 @@ final class ArtistTrackController extends AbstractController
 
             if ('' !== $formData['genre'] && !in_array($formData['genre'], $this->getAllowedTrackGenres(), true)) {
                 $errors[] = 'Le genre sélectionné n’est pas valide.';
+            }
+
+            if ('' !== $formData['playlist'] && !in_array($formData['playlist'], $this->getAllowedTrackPlaylists(), true)) {
+                $errors[] = 'La playlist sélectionnée n’est pas valide.';
             }
 
             if ('' !== $formData['language'] && !in_array($formData['language'], $this->getAllowedTrackLanguages(), true)) {
@@ -219,6 +230,7 @@ final class ArtistTrackController extends AbstractController
             if ([] === $errors) {
                 $track->setTitle($formData['title']);
                 $track->setGenre('' === $formData['genre'] ? null : $formData['genre']);
+                $track->setPlaylist('' === $formData['playlist'] ? null : $formData['playlist']);
                 $track->setDescription('' === $formData['description'] ? null : $formData['description']);
                 $track->setLanguage('' === $formData['language'] ? null : $formData['language']);
 
@@ -275,6 +287,7 @@ final class ArtistTrackController extends AbstractController
         $formData = [
             'title' => '',
             'genre' => '',
+            'playlist' => '',
             'description' => '',
             'language' => '',
         ];
@@ -296,6 +309,7 @@ final class ArtistTrackController extends AbstractController
 
             $formData['title'] = trim((string) $request->request->get('title', ''));
             $formData['genre'] = trim((string) $request->request->get('genre', ''));
+            $formData['playlist'] = trim((string) $request->request->get('playlist', ''));
             $formData['description'] = trim((string) $request->request->get('description', ''));
             $formData['language'] = trim((string) $request->request->get('language', ''));
             $audioFile = $request->files->get('audioFile');
@@ -307,6 +321,10 @@ final class ArtistTrackController extends AbstractController
 
             if ('' !== $formData['genre'] && !in_array($formData['genre'], $this->getAllowedTrackGenres(), true)) {
                 $errors[] = 'Le genre sélectionné n’est pas valide.';
+            }
+
+            if ('' !== $formData['playlist'] && !in_array($formData['playlist'], $this->getAllowedTrackPlaylists(), true)) {
+                $errors[] = 'La playlist sélectionnée n’est pas valide.';
             }
 
             if ('' !== $formData['language'] && !in_array($formData['language'], $this->getAllowedTrackLanguages(), true)) {
@@ -363,6 +381,7 @@ final class ArtistTrackController extends AbstractController
                 $track->setArtist($user);
                 $track->setTitle($formData['title']);
                 $track->setGenre('' === $formData['genre'] ? null : $formData['genre']);
+                $track->setPlaylist('' === $formData['playlist'] ? null : $formData['playlist']);
                 $track->setDescription('' === $formData['description'] ? null : $formData['description']);
                 $track->setLanguage('' === $formData['language'] ? null : $formData['language']);
 

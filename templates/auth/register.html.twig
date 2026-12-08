@@ -74,6 +74,16 @@
                                         <input type="email" class="form-control form-control-lg auth-input" id="email" name="email" value="{{ formData.email|default('') }}" placeholder="artist@example.com" autocomplete="new-email" autocapitalize="none" spellcheck="false" required>
                                     </div>
 
+                                    <div class="col-md-6">
+                                        <label for="city" class="form-label text-white-50">Ville</label>
+                                        <input type="text" class="form-control form-control-lg auth-input" id="city" name="city" value="{{ formData.city|default('') }}" placeholder="Marseille" autocomplete="address-level2" autocapitalize="words" required>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="country" class="form-label text-white-50">Pays</label>
+                                        <input type="text" class="form-control form-control-lg auth-input" id="country" name="country" value="{{ formData.country|default('') }}" placeholder="France" autocomplete="country-name" autocapitalize="words" required>
+                                    </div>
+
                                     <div class="col-12">
                                         <label for="password" class="form-label text-white-50">Mot de passe</label>
                                         <input type="password" class="form-control form-control-lg auth-input" id="password" name="password" placeholder="••••••••" autocomplete="new-password" required>

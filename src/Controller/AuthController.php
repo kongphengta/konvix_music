@@ -87,6 +87,8 @@ final class AuthController extends AbstractController
             'lastName' => '',
             'username' => '',
             'email' => '',
+            'city' => '',
+            'country' => '',
         ];
 
         if ($request->isMethod('POST')) {
@@ -94,6 +96,8 @@ final class AuthController extends AbstractController
             $formData['lastName'] = trim((string) $request->request->get('lastName', ''));
             $formData['username'] = trim((string) $request->request->get('username', ''));
             $formData['email'] = trim((string) $request->request->get('email', ''));
+            $formData['city'] = trim((string) $request->request->get('city', ''));
+            $formData['country'] = trim((string) $request->request->get('country', ''));
             $password = (string) $request->request->get('password', '');
             $confirmPassword = (string) $request->request->get('confirmPassword', '');
 
@@ -111,6 +115,14 @@ final class AuthController extends AbstractController
 
             if ('' === $formData['email'] || false === filter_var($formData['email'], FILTER_VALIDATE_EMAIL)) {
                 $errors[] = 'Une adresse email valide est requise.';
+            }
+
+            if ('' === $formData['city']) {
+                $errors[] = 'La ville est obligatoire.';
+            }
+
+            if ('' === $formData['country']) {
+                $errors[] = 'Le pays est obligatoire.';
             }
 
             if (strlen($password) < 8) {
@@ -142,7 +154,15 @@ final class AuthController extends AbstractController
                 $user->setRoles(['ROLE_ARTIST']);
                 $user->setIsVerified(false);
 
+                $profile = $user->getArtistProfile() ?? new ArtistProfile();
+                $profile->setUser($user);
+                $profile->setCity($formData['city']);
+                $profile->setCountry($formData['country']);
+                $profile->setUpdatedAt(new \DateTimeImmutable());
+                $user->setArtistProfile($profile);
+
                 $entityManager->persist($user);
+                $entityManager->persist($profile);
 
                 foreach ($user->getVerificationCodes() as $verificationCode) {
                     if (!$verificationCode->isUsed()) {

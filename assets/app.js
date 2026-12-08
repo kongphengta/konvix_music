@@ -9,18 +9,30 @@ import './styles/app.css';
  * Chaque page ou fonctionnalité doit être commentée clairement.
  */
 
+const initializedPlayers = new WeakSet();
+
 const initHomePlayer = () => {
     const playlistRoot = document.querySelector('[data-player-playlist]');
 
-    if (!playlistRoot || playlistRoot.dataset.playerReady === 'true') {
+    if (!playlistRoot || initializedPlayers.has(playlistRoot)) {
         return;
     }
+
+    initializedPlayers.add(playlistRoot);
 
     const rows = [...playlistRoot.querySelectorAll('.artist-track-row, .track-row')];
 
     if (rows.length === 0) {
         return;
     }
+
+    const resolveTrackFromRow = (row) => ({
+        title: row.dataset.trackTitle || 'Morceau',
+        artist: row.dataset.trackArtist || 'Artiste',
+        url: row.dataset.trackUrl || '',
+        cover: row.dataset.trackCover || '',
+        listeners: row.dataset.trackListeners || '0K Écoutes',
+    });
 
     const titleEl = document.getElementById('player-title');
     const artistEl = document.getElementById('player-artist');
@@ -33,7 +45,11 @@ const initHomePlayer = () => {
     const durationTimeEl = document.getElementById('duration-time');
     const volumeControl = document.getElementById('volume-control');
     const playerArt = document.getElementById('player-art');
-    const audio = new Audio();
+    const audio = document.getElementById('artist-public-audio') || new Audio();
+
+    if (!titleEl || !artistEl || !listenersEl || !playToggle || !progressBar || !currentTimeEl || !durationTimeEl || !volumeControl || !playerArt) {
+        return;
+    }
 
     let currentIndex = 0;
     let isDraggingProgress = false;
@@ -144,12 +160,8 @@ const initHomePlayer = () => {
         currentIndex = index;
         updateActiveRow();
 
-        const title = row.dataset.trackTitle || 'Morceau';
-        const artist = row.dataset.trackArtist || 'Artiste';
-        const url = row.dataset.trackUrl || '';
-        const cover = row.dataset.trackCover || '';
-        const listenersValue = row.dataset.trackListeners || '0K Écoutes';
-        const { value, unit } = parseListenValue(listenersValue);
+        const { title, artist, url, cover, listeners } = resolveTrackFromRow(row);
+        const { value, unit } = parseListenValue(listeners);
 
         titleEl.textContent = title;
         artistEl.textContent = artist;
@@ -161,49 +173,83 @@ const initHomePlayer = () => {
             return;
         }
 
-        if (audio.src !== url) {
-            audio.src = url;
+        const absoluteUrl = new URL(url, window.location.origin).toString();
+
+        if (audio.src !== absoluteUrl) {
+            audio.pause();
+            audio.src = absoluteUrl;
             audio.load();
+            audio.currentTime = 0;
         }
+
         audio.volume = Number(volumeControl.value) / 100;
 
         if (shouldAutoplay) {
-            if (audio.readyState >= 1) {
-                playAudioTrack();
+            const startPlayback = () => {
+                audio.play().then(() => {
+                    playToggle.textContent = '❚❚';
+                    playToggle.setAttribute('aria-label', 'Pause');
+                }).catch(() => {
+                    playToggle.textContent = '▶';
+                    playToggle.setAttribute('aria-label', 'Lecture');
+                });
+            };
+
+            if (audio.readyState >= 2) {
+                startPlayback();
                 return;
             }
 
-            audio.addEventListener('canplay', playAudioTrack, { once: true });
+            const onAudioReady = () => {
+                startPlayback();
+            };
+
+            audio.addEventListener('loadeddata', onAudioReady, { once: true });
+            audio.addEventListener('canplay', onAudioReady, { once: true });
         }
     };
 
-    const attachTrackClickHandlers = (trackElement, index) => {
-        trackElement.addEventListener('click', (event) => {
-            if (event.target.closest('button')) {
-                return;
-            }
-
-            setTrack(index, true);
-        });
-
-        const playButton = trackElement.querySelector('.track-play-btn');
-
-        if (playButton) {
-            playButton.addEventListener('click', (event) => {
-                event.stopPropagation();
-                setTrack(index, true);
-            });
-        }
-    };
+    const rowIndexByElement = new WeakMap();
 
     rows.forEach((row, index) => {
-        attachTrackClickHandlers(row, index);
+        rowIndexByElement.set(row, index);
+    });
+
+    playlistRoot.addEventListener('click', (event) => {
+        const clickedRow = event.target.closest('.artist-track-row, .track-row');
+
+        if (!clickedRow) {
+            const clickedAlbumCard = event.target.closest('.artist-album-card');
+            if (!clickedAlbumCard) {
+                return;
+            }
+
+            const targetIndex = rows.findIndex((row) => row.dataset.trackTitle === clickedAlbumCard.dataset.trackTitle && row.dataset.trackArtist === clickedAlbumCard.dataset.trackArtist);
+            const playIndex = targetIndex !== -1 ? targetIndex : Number.parseInt(clickedAlbumCard.dataset.index || '0', 10) % rows.length;
+
+            if (rows[playIndex] && rows[playIndex].dataset.trackUrl) {
+                setTrack(playIndex, true);
+            }
+
+            return;
+        }
+
+        if (event.target.closest('button')) {
+            return;
+        }
+
+        const index = rowIndexByElement.get(clickedRow);
+        if (typeof index === 'number') {
+            setTrack(index, true);
+        }
     });
 
     const albumCards = [...document.querySelectorAll('.artist-album-card')];
     albumCards.forEach((card, index) => {
+        card.dataset.index = String(index);
         const targetIndex = rows.findIndex((row) => row.dataset.trackTitle === card.dataset.trackTitle && row.dataset.trackArtist === card.dataset.trackArtist);
         const playIndex = targetIndex !== -1 ? targetIndex : index % rows.length;
+        card.dataset.playIndex = String(playIndex);
 
         card.addEventListener('click', (event) => {
             if (event.target.closest('button')) {
@@ -214,6 +260,15 @@ const initHomePlayer = () => {
                 setTrack(playIndex, true);
             }
         });
+    });
+
+    const listenButton = document.querySelector('.artist-profile-hero__actions .btn-primary');
+    listenButton?.addEventListener('click', () => {
+        const firstPlayableIndex = rows.findIndex((row) => row.dataset.trackUrl);
+
+        if (firstPlayableIndex !== -1) {
+            setTrack(firstPlayableIndex, true);
+        }
     });
 
     playToggle.addEventListener('click', () => {
@@ -288,13 +343,18 @@ const initHomePlayer = () => {
 
     const initialIndex = rows.findIndex((row) => row.dataset.trackUrl);
     if (initialIndex !== -1) {
-        setTrack(initialIndex, true);
+        setTrack(initialIndex, false);
     } else {
         setPlayerFallback('Aucun morceau', 'Choisissez une piste');
         updateActiveRow();
     }
 
-    playlistRoot.dataset.playerReady = 'true';
+    const currentTrack = rows[currentIndex] ? resolveTrackFromRow(rows[currentIndex]) : null;
+    if (currentTrack && currentTrack.url) {
+        titleEl.textContent = currentTrack.title;
+        artistEl.textContent = currentTrack.artist;
+        setCoverArt(currentTrack.cover);
+    }
 };
 
 if (document.readyState === 'loading') {
@@ -304,11 +364,11 @@ if (document.readyState === 'loading') {
 }
 
 window.addEventListener('pageshow', () => {
-    const playlistRoot = document.querySelector('[data-player-playlist]');
+    initHomePlayer();
+});
 
-    if (playlistRoot && playlistRoot.dataset.playerReady !== 'true') {
-        initHomePlayer();
-    }
+document.addEventListener('turbo:load', () => {
+    initHomePlayer();
 });
 
 console.log('Konvix Music - bootstrap chargé via AssetMapper.');

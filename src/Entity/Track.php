@@ -26,6 +26,9 @@ class Track
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $genre = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $playlist = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
 
@@ -92,6 +95,18 @@ class Track
     public function setGenre(?string $genre): static
     {
         $this->genre = $genre !== null ? trim($genre) : null;
+
+        return $this;
+    }
+
+    public function getPlaylist(): ?string
+    {
+        return $this->playlist;
+    }
+
+    public function setPlaylist(?string $playlist): static
+    {
+        $this->playlist = $playlist !== null ? trim($playlist) : null;
 
         return $this;
     }

@@ -16,8 +16,8 @@
 						<a href="{{ path('app_home', {'_fragment': 'upcoming'}) }}">Upcoming</a>
 
 						<div class="artist-menu-dropdown" data-controller="artist-dropdown">
-							<button class="artist-menu-dropdown__trigger" type="button" data-artist-dropdown-target="trigger" aria-label="Ouvrir le menu artistes" aria-expanded="false">
-								Artistes
+							<button class="artist-menu-dropdown__trigger" type="button" data-artist-dropdown-target="trigger" aria-label="Open artists menu" aria-expanded="false">
+								Artists
 								<svg class="artist-menu-dropdown__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 									<polyline points="6 9 12 15 18 9"></polyline>
 								</svg>
@@ -39,20 +39,20 @@
 								</button>
 								<div class="user-dropdown__menu" role="menu" data-user-dropdown-target="menu">
 									{% if 'ROLE_ARTIST' in app.user.roles %}
-										<a href="{{ path('app_artist_dashboard') }}" class="user-dropdown__item" role="menuitem">📊 Mon Espace Artiste</a>
-										<a href="{{ path('app_artist_profile') }}" class="user-dropdown__item" role="menuitem">⚙️ Profil</a>
-										<a href="{{ path('app_artist_tracks') }}" class="user-dropdown__item" role="menuitem">🎵 Mes Morceaux</a>
+										<a href="{{ path('app_artist_dashboard') }}" class="user-dropdown__item" role="menuitem">📊 My Artist Space</a>
+										<a href="{{ path('app_artist_profile') }}" class="user-dropdown__item" role="menuitem">⚙️ Profile</a>
+										<a href="{{ path('app_artist_tracks') }}" class="user-dropdown__item" role="menuitem">🎵 My Tracks</a>
 									{% elseif 'ROLE_LISTENER' in app.user.roles %}
-										<a href="#" class="user-dropdown__item" role="menuitem">🎵 Ma Musique</a>
-										<a href="#" class="user-dropdown__item" role="menuitem">❤️ Favoris</a>
+										<a href="#" class="user-dropdown__item" role="menuitem">🎵 My Music</a>
+										<a href="#" class="user-dropdown__item" role="menuitem">❤️ Favorites</a>
 									{% endif %}
 									<hr class="user-dropdown__divider">
-									<button class="user-dropdown__item user-dropdown__item--logout" data-user-dropdown-target="logoutTrigger" role="menuitem">🚪 Se déconnecter</button>
+									<button class="user-dropdown__item user-dropdown__item--logout" data-user-dropdown-target="logoutTrigger" role="menuitem">🚪 Log out</button>
 								</div>
 							</div>
 						{% else %}
-							<a href="{{ path('app_login') }}" class="artist-header__login">Se connecter</a>
-							<a href="{{ path('app_register') }}" class="artist-header__signup">S'inscrire</a>
+							<a href="{{ path('app_login') }}" class="artist-header__login">Log in</a>
+							<a href="{{ path('app_register') }}" class="artist-header__signup">Sign up</a>
 						{% endif %}
 					</div>
 				</div>

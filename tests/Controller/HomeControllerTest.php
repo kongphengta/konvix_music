@@ -46,12 +46,14 @@ final class HomeControllerTest extends TestCase
                 'home/index.html.twig',
                 [
                     'tracks' => [[
+                        'id' => null,
                         'title' => 'Midnight Echo',
                         'audioFileName' => null,
                         'coverFileName' => null,
                         'artistName' => 'Luna Wave',
-                        'artistCity' => '',
+                        'artistLocation' => '',
                         'createdAt' => $track->getCreatedAt(),
+                        'listenCount' => '15.5K Écoutes',
                     ]],
                 ]
             )

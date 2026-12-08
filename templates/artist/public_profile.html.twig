@@ -20,8 +20,8 @@
 
                         <div class="artist-profile-hero__content">
                             <div class="artist-profile-hero__badges">
-                                <span class="artist-profile-pill">Artiste</span>
-                                <span class="artist-profile-pill artist-profile-pill--soft">{{ tracks|length }} morceaux</span>
+                                <span class="artist-profile-pill">Artist</span>
+                                <span class="artist-profile-pill artist-profile-pill--soft">{{ tracks|length }} tracks</span>
                             </div>
 
                             <h1>{{ profile.artistName }}</h1>
@@ -37,8 +37,8 @@
                             {% endif %}
 
                             <div class="artist-profile-hero__actions">
-                                <button type="button" class="btn btn-primary btn-lg artist-profile-button">Écouter</button>
-                                <button type="button" class="btn btn-outline-light btn-lg artist-profile-button artist-profile-button--ghost">Suivre</button>
+                                <button type="button" class="btn btn-primary btn-lg artist-profile-button">Listen</button>
+                                <button type="button" class="btn btn-outline-light btn-lg artist-profile-button artist-profile-button--ghost">Follow</button>
                             </div>
                         </div>
                     </section>
@@ -52,18 +52,18 @@
                     {% else %}
                         <section class="artist-tracks-panel" data-player-playlist>
                             <div class="artist-tracks-panel__header">
-                                <h2>Titres</h2>
-                                <span>Voir tout</span>
+                                <h2>Tracks</h2>
+                                <span>View all</span>
                             </div>
 
                             <div class="artist-tracks-table-wrapper">
                                 <table class="artist-tracks-table">
                                     <thead>
                                         <tr>
-                                            <th class="artist-tracks-table__title">Titre</th>
-                                            <th>Artiste</th>
-                                            <th>Album</th>
-                                            <th>Durée</th>
+                                            <th class="artist-tracks-table__title">Title</th>
+                                            <th>Artist</th>
+                                            <th>Playlist</th>
+                                            <th>Duration</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -97,7 +97,7 @@
                                                         <span class="artist-tracks-table__artist-name">{{ profile.artistName }}</span>
                                                     </div>
                                                 </td>
-                                                <td>{{ profile.artistName }}</td>
+                                                <td>{{ track.playlist ?: 'Featured' }}</td>
                                                 <td>0:{{ loop.index + 3 }}</td>
                                             </tr>
                                         {% endfor %}
@@ -108,27 +108,28 @@
 
                         <div class="player-bar artist-profile-player">
                             <div class="player-panel">
+                                <audio id="artist-public-audio" preload="auto" crossorigin="anonymous"></audio>
                                 <div class="player-cover-box">
                                     <div class="player-art" id="player-art">♪</div>
                                 </div>
 
                                 <div class="player-info-block">
                                     <div class="player-meta">
-                                        <div class="fw-semibold text-white" id="player-title">Aucun morceau</div>
-                                        <div class="text-white-50 small" id="player-artist">Choisissez une piste</div>
-                                        <span class="player-listeners" id="player-listeners">0K Écoutes</span>
+                                        <div class="fw-semibold text-white" id="player-title">No track</div>
+                                        <div class="text-white-50 small" id="player-artist">Choose a track</div>
+                                        <span class="player-listeners" id="player-listeners">0K listens</span>
                                     </div>
 
                                     <div class="player-main">
                                         <div class="player-controls">
-                                            <button class="control-btn" type="button" id="prev-track" aria-label="Précédent">⏮</button>
-                                            <button class="control-btn primary" type="button" id="play-toggle" aria-label="Lecture">▶</button>
-                                            <button class="control-btn" type="button" id="next-track" aria-label="Suivant">⏭</button>
+                                            <button class="control-btn" type="button" id="prev-track" aria-label="Previous">⏮</button>
+                                            <button class="control-btn primary" type="button" id="play-toggle" aria-label="Play">▶</button>
+                                            <button class="control-btn" type="button" id="next-track" aria-label="Next">⏭</button>
                                         </div>
 
                                         <div class="player-progress">
                                             <span class="player-time" id="current-time">0:00</span>
-                                            <div class="progress" aria-label="Progression de lecture">
+                                            <div class="progress" aria-label="Playback progress">
                                                 <div class="progress-bar" role="progressbar" id="progress-bar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
                                             </div>
                                             <span class="player-time" id="duration-time">0:00</span>
@@ -145,8 +146,8 @@
 
                         <section class="artist-albums-panel">
                             <div class="artist-tracks-panel__header">
-                                <h2>Albums</h2>
-                                <span>Voir tout</span>
+                                <h2>Playlists</h2>
+                                <span>View all</span>
                             </div>
 
                             {% set albumTracks = tracks|slice(0, 6) %}
@@ -154,18 +155,18 @@
                                 {% for i in 0..5 %}
                                     {% set track = albumTracks[i] ?? tracks[0] %}
                                     <article class="artist-album-card{% if loop.first %} is-active{% endif %}"
-                                             data-track-title="{{ track ? track.title : 'Nouvel album' }}"
+                                             data-track-title="{{ track ? track.title : 'New playlist' }}"
                                              data-track-artist="{{ profile.artistName }}"
                                              data-track-url="{{ track and track.audioFileName ? asset('uploads/tracks/audio/' ~ track.audioFileName) : '' }}"
                                              data-track-cover="{{ track and track.coverImageName ? asset('uploads/tracks/covers/' ~ track.coverImageName) : '' }}"
-                                             data-track-listeners="{{ track ? track.getListenCountLabel() : '0K Écoutes' }}"
+                                             data-track-listeners="{{ track ? track.getListenCountLabel() : '0K listens' }}"
                                     >
                                         {% if track and track.coverImageName %}
                                             <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="artist-album-card__cover">
                                         {% else %}
                                             <div class="artist-album-card__cover artist-album-card__cover--placeholder">♪</div>
                                         {% endif %}
-                                        <h3>{{ track ? track.title : 'Nouvel album' }}</h3>
+                                        <h3>{{ track ? (track.playlist ?: 'Featured') : 'New playlist' }}</h3>
                                         <p>{{ profile.artistName }}</p>
                                     </article>
                                 {% endfor %}
