@@ -61,7 +61,35 @@ final class ArtistTrackController extends AbstractController
 
     private function getAllowedTrackGenres(): array
     {
-        return ['Afrobeat', 'Blues', 'Classique', 'Country', 'Dance', 'Electro', 'Funk', 'Gospel', 'Hip-Hop', 'House', 'Indie', 'Jazz', 'K-Pop', 'Latin', 'Metal', 'Pop', 'R&B', 'Reggae', 'Rock', 'Soul', 'Techno', 'World', 'Autre'];
+        return [
+            'Afrobeat',
+            'Blues',
+            'Classique',
+            'Country',
+            'Country Rock',
+            'Country Honky Tonk',
+            'Country Boogie',
+            'Country Modern',
+            'Dance',
+            'Electro',
+            'Funk',
+            'Gospel',
+            'Hip-Hop',
+            'House',
+            'Indie',
+            'Jazz',
+            'K-Pop',
+            'Latin',
+            'Metal',
+            'Pop',
+            'R&B',
+            'Reggae',
+            'Rock',
+            'Soul',
+            'Techno',
+            'World',
+            'Autre',
+        ];
     }
 
     private function getAllowedTrackLanguages(): array
@@ -181,8 +209,8 @@ final class ArtistTrackController extends AbstractController
                 $errors[] = 'Le genre sélectionné n’est pas valide.';
             }
 
-            if ('' !== $formData['playlist'] && !in_array($formData['playlist'], $this->getAllowedTrackPlaylists(), true)) {
-                $errors[] = 'La playlist sélectionnée n’est pas valide.';
+            if ('' !== $formData['playlist'] && mb_strlen($formData['playlist']) > 80) {
+                $errors[] = 'Le nom de la playlist ne doit pas dépasser 80 caractères.';
             }
 
             if ('' !== $formData['language'] && !in_array($formData['language'], $this->getAllowedTrackLanguages(), true)) {
@@ -323,8 +351,8 @@ final class ArtistTrackController extends AbstractController
                 $errors[] = 'Le genre sélectionné n’est pas valide.';
             }
 
-            if ('' !== $formData['playlist'] && !in_array($formData['playlist'], $this->getAllowedTrackPlaylists(), true)) {
-                $errors[] = 'La playlist sélectionnée n’est pas valide.';
+            if ('' !== $formData['playlist'] && mb_strlen($formData['playlist']) > 80) {
+                $errors[] = 'Le nom de la playlist ne doit pas dépasser 80 caractères.';
             }
 
             if ('' !== $formData['language'] && !in_array($formData['language'], $this->getAllowedTrackLanguages(), true)) {

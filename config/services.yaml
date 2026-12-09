@@ -14,6 +14,14 @@ services:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
 
+    App\Analytics\AnalyticsConfig:
+        arguments:
+            $measurementId: '%env(default:GA_MEASUREMENT_ID:)%'
+            $gtmContainerId: '%env(default:GTM_CONTAINER_ID:)%'
+
+    App\Twig\AnalyticsExtension:
+        tags: ['twig.extension']
+
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
     App\:

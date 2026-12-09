@@ -61,6 +61,10 @@
                                             <option value="Blues" {{ (formData.genre|default(track.genre ?? '')) == 'Blues' ? 'selected' : '' }}>Blues</option>
                                             <option value="Classique" {{ (formData.genre|default(track.genre ?? '')) == 'Classique' ? 'selected' : '' }}>Classique</option>
                                             <option value="Country" {{ (formData.genre|default(track.genre ?? '')) == 'Country' ? 'selected' : '' }}>Country</option>
+                                            <option value="Country Rock" {{ (formData.genre|default(track.genre ?? '')) == 'Country Rock' ? 'selected' : '' }}>Country Rock</option>
+                                            <option value="Country Honky Tonk" {{ (formData.genre|default(track.genre ?? '')) == 'Country Honky Tonk' ? 'selected' : '' }}>Country Honky Tonk</option>
+                                            <option value="Country Boogie" {{ (formData.genre|default(track.genre ?? '')) == 'Country Boogie' ? 'selected' : '' }}>Country Boogie</option>
+                                            <option value="Country Modern" {{ (formData.genre|default(track.genre ?? '')) == 'Country Modern' ? 'selected' : '' }}>Country Modern</option>
                                             <option value="Dance" {{ (formData.genre|default(track.genre ?? '')) == 'Dance' ? 'selected' : '' }}>Dance</option>
                                             <option value="Electro" {{ (formData.genre|default(track.genre ?? '')) == 'Electro' ? 'selected' : '' }}>Electro</option>
                                             <option value="Funk" {{ (formData.genre|default(track.genre ?? '')) == 'Funk' ? 'selected' : '' }}>Funk</option>
@@ -85,20 +89,7 @@
 
                                     <div class="col-md-6">
                                         <label for="playlist" class="form-label text-white-50">Playlist</label>
-                                        <select class="form-select form-select-lg auth-input" id="playlist" name="playlist">
-                                            <option value="">-- Select --</option>
-                                            <option value="Featured" {{ (formData.playlist|default(track.playlist ?? '')) == 'Featured' ? 'selected' : '' }}>Featured</option>
-                                            <option value="New Releases" {{ (formData.playlist|default(track.playlist ?? '')) == 'New Releases' ? 'selected' : '' }}>New Releases</option>
-                                            <option value="Daily Mix" {{ (formData.playlist|default(track.playlist ?? '')) == 'Daily Mix' ? 'selected' : '' }}>Daily Mix</option>
-                                            <option value="Deep Cuts" {{ (formData.playlist|default(track.playlist ?? '')) == 'Deep Cuts' ? 'selected' : '' }}>Deep Cuts</option>
-                                            <option value="Chill" {{ (formData.playlist|default(track.playlist ?? '')) == 'Chill' ? 'selected' : '' }}>Chill</option>
-                                            <option value="Night Drive" {{ (formData.playlist|default(track.playlist ?? '')) == 'Night Drive' ? 'selected' : '' }}>Night Drive</option>
-                                            <option value="Workout" {{ (formData.playlist|default(track.playlist ?? '')) == 'Workout' ? 'selected' : '' }}>Workout</option>
-                                            <option value="Underground" {{ (formData.playlist|default(track.playlist ?? '')) == 'Underground' ? 'selected' : '' }}>Underground</option>
-                                            <option value="Acoustic" {{ (formData.playlist|default(track.playlist ?? '')) == 'Acoustic' ? 'selected' : '' }}>Acoustic</option>
-                                            <option value="Global" {{ (formData.playlist|default(track.playlist ?? '')) == 'Global' ? 'selected' : '' }}>Global</option>
-                                            <option value="Fresh Finds" {{ (formData.playlist|default(track.playlist ?? '')) == 'Fresh Finds' ? 'selected' : '' }}>Fresh Finds</option>
-                                        </select>
+                                        <input type="text" class="form-control form-control-lg auth-input" id="playlist" name="playlist" value="{{ formData.playlist|default(track.playlist ?? '') }}" placeholder="Ex: Night Drive, Summer Session, Club edits">
                                     </div>
                                 </div>
 
