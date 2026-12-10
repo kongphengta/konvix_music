@@ -1635,26 +1635,35 @@ body {
 .artist-profile-player .player-panel {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 1rem;
     padding: 1rem;
+    width: 100%;
     min-height: auto;
     overflow: visible;
+    border-radius: 1.4rem;
 }
 
 .artist-profile-player .player-cover-box {
     width: 100%;
-    justify-content: center;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 0.1rem;
 }
 
 .artist-profile-player .player-art {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    height: clamp(240px, 52vw, 430px);
-    min-height: 240px;
-    aspect-ratio: 16 / 10;
+    width: min(100%, 420px);
+    max-width: 420px;
+    min-width: 280px;
+    height: auto;
+    min-height: 280px;
+    aspect-ratio: 1 / 1;
     border-radius: 1.2rem;
     overflow: hidden;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
 }
 
 .artist-profile-player .player-info-block,
@@ -1680,6 +1689,7 @@ body {
     line-height: 1.05;
     letter-spacing: -0.04em;
     word-break: break-word;
+    font-size: clamp(2.2rem, 6vw, 4rem);
 }
 
 .artist-profile-player .player-meta .small {
@@ -1688,336 +1698,22 @@ body {
     text-overflow: unset;
     max-width: 100%;
     word-break: break-word;
-}
-
-.artist-profile-player .player-volume {
-    justify-content: center;
 }
 
 @media (max-width: 991.98px) {
-    .player-panel {
-        grid-template-columns: 1fr;
-        padding: 0.75rem;
-        min-height: auto;
-    }
-
-    .player-cover-box {
-        justify-content: center;
-        width: 100%;
-    }
-
-    .player-info-block {
-        text-align: center;
-        width: 100%;
-    }
-
-    .player-main {
-        order: 2;
-        width: 100%;
-    }
-
-    .player-volume {
-        justify-content: center;
-    }
-
-    .site-footer__top {
-        flex-direction: column;
+    .artist-profile-player .player-panel {
         align-items: flex-start;
     }
 
-    .player-art {
+    .artist-profile-player .player-cover-box {
         width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        height: clamp(240px, 52vw, 420px);
-        min-height: 240px;
-        aspect-ratio: 16 / 10;
-        border-radius: 1.2rem;
-    }
-
-    .player-main {
-        gap: 1.1rem;
-    }
-
-    .player-meta .fw-semibold {
-        font-size: clamp(2.25rem, 7vw, 3.2rem);
-    }
-
-    .player-controls {
-        gap: 1rem;
-    }
-
-    .control-btn.primary {
-        width: 62px;
-        height: 62px;
-    }
-
-    .site-footer__links {
         justify-content: flex-start;
     }
 
-    .site-footer__player {
-        grid-template-columns: 1fr;
-        justify-items: stretch;
+    .artist-profile-player .player-art {
+        width: min(100%, 420px);
+        max-width: 420px;
+        min-width: 280px;
+        min-height: 280px;
     }
-
-    .site-footer__controls,
-    .site-footer__volume {
-        justify-content: flex-start;
-    }
-    .hero-copy {
-        text-align: center;
-        margin-inline: auto;
-    }
-
-    .hero-copy .d-flex {
-        justify-content: center;
-    }
-
-    .feature-card {
-        min-height: 320px;
-    }
-
-    .track-row {
-        grid-template-columns: 52px 1fr auto;
-    }
-
-    .track-row > .track-duration,
-    .track-row > .play-badge {
-        display: none;
-    }
-}
-
-/* Logout Modal */
-.logout-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-.logout-modal-overlay.show {
-    opacity: 1;
-}
-
-.logout-modal {
-    background: rgba(10, 10, 20, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1rem;
-    padding: 2rem;
-    max-width: 400px;
-    width: 90%;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(10px);
-    animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-    from {
-        transform: translateY(20px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-.logout-modal__header {
-    margin-bottom: 1rem;
-}
-
-.logout-modal__header h2 {
-    margin: 0;
-    color: var(--text-strong);
-    font-size: 1.3rem;
-}
-
-.logout-modal__body {
-    margin-bottom: 2rem;
-    color: var(--text-secondary);
-}
-
-.logout-modal__body p {
-    margin: 0;
-}
-
-.logout-modal__footer {
-    display: flex;
-    gap: 1rem;
-    justify-content: flex-end;
-}
-
-.logout-modal__form {
-    margin: 0;
-    display: contents;
-}
-
-.logout-modal__btn {
-    padding: 0.6rem 1.2rem;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: rgba(15, 23, 42, 0.9);
-    color: var(--text-strong);
-    border-radius: 0.5rem;
-    cursor: pointer;
-    font-size: 0.95rem;
-    transition: all 0.2s ease;
-    font-family: inherit;
-    box-shadow: none;
-}
-
-.logout-modal__btn:hover {
-    background: rgba(30, 41, 59, 0.96);
-    border-color: rgba(148, 163, 184, 0.4);
-}
-
-.logout-modal__btn--logout {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    color: #fff;
-    border: none;
-}
-
-.logout-modal__btn--logout:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-    background: linear-gradient(135deg, #ef4444, #b91c1c);
-}
-
-.artist-profile-player .player-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
-    width: 100%;
-    min-height: auto;
-    overflow: visible;
-    border-radius: 1.4rem;
-}
-
-.artist-profile-player .player-cover-box {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-.artist-profile-player .player-art {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    height: 360px !important;
-    min-height: 360px !important;
-    aspect-ratio: 16 / 10;
-    border-radius: 1.2rem;
-    overflow: hidden;
-    background-size: cover !important;
-    background-position: center !important;
-    object-fit: cover;
-}
-
-.artist-profile-player .player-info-block,
-.artist-profile-player .player-main,
-.artist-profile-player .player-volume {
-    width: 100%;
-}
-
-.artist-profile-player .player-meta {
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-}
-
-.artist-profile-player .player-meta .fw-semibold {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    max-width: 100%;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    word-break: break-word;
-    font-size: clamp(2.2rem, 6vw, 4rem);
-}
-
-.artist-profile-player .player-meta .small {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    max-width: 100%;
-    word-break: break-word;
-}
-
-
-.artist-profile-player .player-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
-    width: 100%;
-    min-height: auto;
-    overflow: visible;
-    border-radius: 1.4rem;
-}
-
-.artist-profile-player .player-cover-box {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-.artist-profile-player .player-art {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    height: 360px !important;
-    min-height: 360px !important;
-    aspect-ratio: 16 / 10;
-    border-radius: 1.2rem;
-    overflow: hidden;
-    background-size: cover !important;
-    background-position: center !important;
-    object-fit: cover;
-}
-
-.artist-profile-player .player-info-block,
-.artist-profile-player .player-main,
-.artist-profile-player .player-volume {
-    width: 100%;
-}
-
-.artist-profile-player .player-meta {
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-}
-
-.artist-profile-player .player-meta .fw-semibold {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    max-width: 100%;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    word-break: break-word;
-    font-size: clamp(2.2rem, 6vw, 4rem);
-}
-
-.artist-profile-player .player-meta .small {
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    max-width: 100%;
-    word-break: break-word;
 }
