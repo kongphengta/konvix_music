@@ -94,7 +94,25 @@ final class ArtistTrackController extends AbstractController
 
     private function getAllowedTrackLanguages(): array
     {
-        return ['Français', 'English', 'Español', 'Deutsch', 'Português', 'Italiano', 'العربية', '日本語', '한국어', 'Русский', '中文', 'हिन्दी', 'Autre'];
+        return [
+            'French',
+            'English',
+            'Spanish',
+            'German',
+            'Portuguese',
+            'Italian',
+            'Arabic',
+            'Thai',
+            'Japanese',
+            'Laotian',
+            'Korean',
+            'Cambodian',
+            'Vietnamese',
+            'Russian',
+            'Chinese',
+            'Hindi',
+            'Other',
+        ];
     }
 
     private function getAllowedTrackPlaylists(): array
@@ -176,6 +194,7 @@ final class ArtistTrackController extends AbstractController
             'playlist' => $track->getPlaylist() ?? '',
             'description' => $track->getDescription() ?? '',
             'language' => $track->getLanguage() ?? '',
+            'duration' => $track->getDurationLabel(),
         ];
 
         if ($request->isMethod('POST')) {
@@ -198,6 +217,7 @@ final class ArtistTrackController extends AbstractController
             $formData['playlist'] = trim((string) $request->request->get('playlist', ''));
             $formData['description'] = trim((string) $request->request->get('description', ''));
             $formData['language'] = trim((string) $request->request->get('language', ''));
+            $formData['duration'] = trim((string) $request->request->get('duration', ''));
             $audioFile = $request->files->get('audioFile');
             $coverImage = $request->files->get('coverImage');
 
@@ -261,6 +281,16 @@ final class ArtistTrackController extends AbstractController
                 $track->setPlaylist('' === $formData['playlist'] ? null : $formData['playlist']);
                 $track->setDescription('' === $formData['description'] ? null : $formData['description']);
                 $track->setLanguage('' === $formData['language'] ? null : $formData['language']);
+                if ('' !== $formData['duration']) {
+                    $parts = array_map('intval', preg_split('/[:]/', $formData['duration']));
+                    $seconds = 0;
+                    if (count($parts) === 2) {
+                        $seconds = ($parts[0] * 60) + $parts[1];
+                    } elseif (count($parts) === 1) {
+                        $seconds = $parts[0];
+                    }
+                    $track->setDuration(max(0, $seconds));
+                }
 
                 if ($audioFile) {
                     $this->deleteUploadedFile($track->getAudioFileName(), __DIR__ . '/../../public/uploads/tracks/audio');
@@ -318,6 +348,7 @@ final class ArtistTrackController extends AbstractController
             'playlist' => '',
             'description' => '',
             'language' => '',
+            'duration' => '',
         ];
 
         if ($request->isMethod('POST')) {
@@ -340,6 +371,7 @@ final class ArtistTrackController extends AbstractController
             $formData['playlist'] = trim((string) $request->request->get('playlist', ''));
             $formData['description'] = trim((string) $request->request->get('description', ''));
             $formData['language'] = trim((string) $request->request->get('language', ''));
+            $formData['duration'] = trim((string) $request->request->get('duration', ''));
             $audioFile = $request->files->get('audioFile');
             $coverImage = $request->files->get('coverImage');
 
@@ -412,6 +444,16 @@ final class ArtistTrackController extends AbstractController
                 $track->setPlaylist('' === $formData['playlist'] ? null : $formData['playlist']);
                 $track->setDescription('' === $formData['description'] ? null : $formData['description']);
                 $track->setLanguage('' === $formData['language'] ? null : $formData['language']);
+                if ('' !== $formData['duration']) {
+                    $parts = array_map('intval', preg_split('/[:]/', $formData['duration']));
+                    $seconds = 0;
+                    if (count($parts) === 2) {
+                        $seconds = ($parts[0] * 60) + $parts[1];
+                    } elseif (count($parts) === 1) {
+                        $seconds = $parts[0];
+                    }
+                    $track->setDuration(max(0, $seconds));
+                }
 
                 if ($audioFile) {
                     $track->setAudioFile($audioFile);

@@ -216,6 +216,19 @@ const initHomePlayer = () => {
     });
 
     playlistRoot.addEventListener('click', (event) => {
+        const playButton = event.target.closest('.track-play-btn, .track-duration-btn');
+
+        if (playButton) {
+            const row = playButton.closest('.artist-track-row, .track-row');
+            const index = row ? rowIndexByElement.get(row) : undefined;
+
+            if (typeof index === 'number') {
+                setTrack(index, true);
+            }
+
+            return;
+        }
+
         const clickedRow = event.target.closest('.artist-track-row, .track-row');
 
         if (!clickedRow) {
@@ -231,10 +244,6 @@ const initHomePlayer = () => {
                 setTrack(playIndex, true);
             }
 
-            return;
-        }
-
-        if (event.target.closest('button')) {
             return;
         }
 

@@ -35,6 +35,9 @@ class Track
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $language = null;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $duration = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $audioFileName = null;
 
@@ -133,6 +136,30 @@ class Track
         $this->language = $language !== null ? trim($language) : null;
 
         return $this;
+    }
+
+    public function getDuration(): ?int
+    {
+        return $this->duration;
+    }
+
+    public function setDuration(?int $duration): static
+    {
+        $this->duration = $duration;
+
+        return $this;
+    }
+
+    public function getDurationLabel(): string
+    {
+        if (null === $this->duration || $this->duration < 0) {
+            return '0:00';
+        }
+
+        $minutes = intdiv($this->duration, 60);
+        $seconds = $this->duration % 60;
+
+        return sprintf('%d:%02d', $minutes, $seconds);
     }
 
     public function getAudioFileName(): ?string

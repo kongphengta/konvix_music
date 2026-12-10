@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Konvix Music | Mes morceaux{% endblock %}
+{% block title %}Konvix Music | My tracks{% endblock %}
 
 {% block body %}
     {% include '_partials/header.html.twig' %}
@@ -17,19 +17,19 @@
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
-                    <p class="text-uppercase small text-secondary-light mb-1">Mes morceaux</p>
-                    <h1 class="h3 mb-0 text-white">Bibliothèque</h1>
+                    <p class="text-uppercase small text-secondary-light mb-1">My tracks</p>
+                    <h1 class="h3 mb-0 text-white">Library</h1>
                 </div>
-                <a href="{{ path('app_artist_tracks_new') }}" class="btn btn-primary">+ Ajouter un morceau</a>
+                <a href="{{ path('app_artist_tracks_new') }}" class="btn btn-primary">+ Add a track</a>
             </div>
 
             {% if tracks is empty %}
                 <div class="auth-card">
                     <div class="card-body p-4 p-lg-5 text-center">
                         <div style="font-size: 3rem; margin-bottom: 1rem;">🎵</div>
-                        <h2 class="h5 text-white mb-2">Aucun morceau pour le moment</h2>
-                        <p class="text-white-50 mb-4">Commencez à partager votre musique avec vos auditeurs!</p>
-                        <a href="{{ path('app_artist_tracks_new') }}" class="btn btn-primary">Téléverser mon premier morceau</a>
+                        <h2 class="h5 text-white mb-2">No tracks yet</h2>
+                        <p class="text-white-50 mb-4">Start sharing your music with your listeners!</p>
+                        <a href="{{ path('app_artist_tracks_new') }}" class="btn btn-primary">Upload my first track</a>
                     </div>
                 </div>
             {% else %}
@@ -68,15 +68,15 @@
                                         {% if track.audioFileName %}
                                             <audio controls class="w-100 mb-3" style="height: 32px;">
                                                 <source src="{{ asset('uploads/tracks/audio/' ~ track.audioFileName) }}" type="audio/mpeg">
-                                                Votre navigateur ne supporte pas la balise audio.
+                                                Your browser does not support the audio element.
                                             </audio>
                                         {% endif %}
 
                                         <div class="d-flex gap-2">
-                                            <a href="{{ path('app_artist_tracks_edit', {'id': track.id}) }}" class="btn btn-sm btn-outline-secondary flex-grow-1" title="Éditer">✏️ Éditer</a>
-                                            <form method="post" action="{{ path('app_artist_tracks_delete', {'id': track.id}) }}" class="flex-grow-1" onsubmit="return confirm('Voulez-vous vraiment supprimer ce morceau ?');">
+                                            <a href="{{ path('app_artist_tracks_edit', {'id': track.id}) }}" class="btn btn-sm btn-outline-secondary flex-grow-1" title="Edit">✏️ Edit</a>
+                                            <form method="post" action="{{ path('app_artist_tracks_delete', {'id': track.id}) }}" class="flex-grow-1" onsubmit="return confirm('Do you really want to delete this track?');">
                                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_track_' ~ track.id) }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger w-100" title="Supprimer">🗑️ Supprimer</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger w-100" title="Delete">🗑️ Delete</button>
                                             </form>
                                         </div>
                                     </div>
@@ -87,10 +87,10 @@
                 </div>
 
                 {% if totalPages > 1 %}
-                    <nav class="mt-4 d-flex justify-content-center" aria-label="Pagination des morceaux">
+                    <nav class="mt-4 d-flex justify-content-center" aria-label="Track pagination">
                         <ul class="pagination pagination-sm mb-0">
                             <li class="page-item {{ currentPage == 1 ? 'disabled' : '' }}">
-                                <a class="page-link" href="{{ currentPage > 1 ? path('app_artist_tracks', {'page': currentPage - 1}) : '#' }}" {{ currentPage == 1 ? 'aria-disabled="true" tabindex="-1"' : '' }}>Précédent</a>
+                                <a class="page-link" href="{{ currentPage > 1 ? path('app_artist_tracks', {'page': currentPage - 1}) : '#' }}" {{ currentPage == 1 ? 'aria-disabled="true" tabindex="-1"' : '' }}>Previous</a>
                             </li>
 
                             {% for pageNumber in 1..totalPages %}
@@ -100,7 +100,7 @@
                             {% endfor %}
 
                             <li class="page-item {{ currentPage >= totalPages ? 'disabled' : '' }}">
-                                <a class="page-link" href="{{ currentPage < totalPages ? path('app_artist_tracks', {'page': currentPage + 1}) : '#' }}" {{ currentPage >= totalPages ? 'aria-disabled="true" tabindex="-1"' : '' }}>Suivant</a>
+                                <a class="page-link" href="{{ currentPage < totalPages ? path('app_artist_tracks', {'page': currentPage + 1}) : '#' }}" {{ currentPage >= totalPages ? 'aria-disabled="true" tabindex="-1"' : '' }}>Next</a>
                             </li>
                         </ul>
                     </nav>

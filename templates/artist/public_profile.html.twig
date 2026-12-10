@@ -75,6 +75,7 @@
                                                 data-track-url="{{ audioUrl is not null ? audioUrl : '' }}"
                                                 data-track-cover="{{ track.coverImageName is not empty ? asset('uploads/tracks/covers/' ~ track.coverImageName) : '' }}"
                                                 data-track-listeners="{{ track.getListenCountLabel() }}"
+                                                data-track-duration="{{ track.durationLabel ?? '0:00' }}"
                                             >
                                                 <td class="artist-tracks-table__title-cell">
                                                     <div class="artist-track-cell">
@@ -98,7 +99,7 @@
                                                     </div>
                                                 </td>
                                                 <td>{{ track.playlist ?: 'Featured' }}</td>
-                                                <td>0:{{ loop.index + 3 }}</td>
+                                                <td>{{ track.getDurationLabel() }}</td>
                                             </tr>
                                         {% endfor %}
                                     </tbody>

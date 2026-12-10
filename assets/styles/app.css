@@ -773,6 +773,47 @@ body {
     font-weight: 600;
 }
 
+.track-duration-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    min-width: 138px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.track-duration-btn:hover,
+.track-duration-btn:focus-visible {
+    color: #ffffff;
+    opacity: 1;
+    outline: none;
+}
+
+.track-duration-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+}
+
+.track-duration-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.7rem;
+}
+
 .player-bar {
     position: sticky;
     bottom: 1.25rem;
