@@ -162,6 +162,69 @@ class Track
         return sprintf('%d:%02d', $minutes, $seconds);
     }
 
+    public function getEffectiveAudioFileName(): ?string
+    {
+        return $this->resolveEffectiveUploadName($this->audioFileName, 'tracks/audio');
+    }
+
+    public function getEffectiveCoverImageName(): ?string
+    {
+        return $this->resolveEffectiveUploadName($this->coverImageName, 'tracks/covers');
+    }
+
+    private function resolveEffectiveUploadName(?string $fileName, string $directory): ?string
+    {
+        $basePath = __DIR__ . '/../../public/uploads/' . $directory;
+
+        if ($fileName !== null && trim((string) $fileName) !== '') {
+            $currentPath = $basePath . '/' . $fileName;
+            if (is_file($currentPath)) {
+                return $fileName;
+            }
+        }
+
+        if (!is_dir($basePath)) {
+            return null;
+        }
+
+        $title = trim((string) ($this->title ?? ''));
+        if ($title === '') {
+            return null;
+        }
+
+        $slug = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', $title));
+        $slug = trim((string) preg_replace('/-+/', '-', $slug), '-');
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $files = scandir($basePath);
+        if ($files === false) {
+            return null;
+        }
+
+        sort($files, SORT_STRING);
+        foreach ($files as $candidate) {
+            if ($candidate === '.' || $candidate === '..' || !is_file($basePath . '/' . $candidate)) {
+                continue;
+            }
+
+            $candidateSlug = strtolower((string) preg_replace('/[^a-z0-9]+/i', '-', pathinfo($candidate, PATHINFO_FILENAME)));
+            $candidateSlug = trim((string) preg_replace('/-+/', '-', $candidateSlug), '-');
+
+            if ($candidateSlug !== '' && (
+                $candidateSlug === $slug
+                || str_contains($candidateSlug, $slug)
+                || str_contains($slug, $candidateSlug)
+            )) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
     public function getAudioFileName(): ?string
     {
         return $this->audioFileName;

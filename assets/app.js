@@ -151,17 +151,15 @@ const initHomePlayer = () => {
     };
 
     const focusPlayerOnSelectedTrack = () => {
-        const playerBar = document.querySelector('.player-bar');
+        const playerBar = document.querySelector('.player-panel');
         if (!playerBar) {
             return;
         }
 
-        const yOffset = window.innerWidth < 992 ? -90 : -40;
-        const top = playerBar.getBoundingClientRect().top + window.scrollY + yOffset;
-
-        window.scrollTo({
-            top,
+        playerBar.scrollIntoView({
             behavior: 'smooth',
+            block: 'center',
+            inline: 'nearest',
         });
     };
 

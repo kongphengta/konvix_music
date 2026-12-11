@@ -77,7 +77,8 @@
                 {% if tracks is not empty %}
                     {% for track in tracks %}
                         {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
-                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' }}" data-track-listeners="{{ track.listenCount }}">
+                        {% set coverUrl = track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' %}
+                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}">
                             <div class="track-cover">{{ loop.index <= 9 ? '0' ~ loop.index : loop.index }}</div>
                             <div class="track-info">
                                 <span class="track-title">{{ track.title }}</span>

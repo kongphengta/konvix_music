@@ -13,23 +13,31 @@ final class HomeController extends AbstractController
     #[Route('/', name: 'app_home')]
     public function index(EntityManagerInterface $entityManager): Response
     {
-        $tracks = $entityManager->getRepository(Track::class)->findBy([], ['createdAt' => 'DESC'], 5);
+        $tracks = $entityManager->getRepository(Track::class)->findBy([], ['createdAt' => 'DESC'], 20);
 
         $normalizedTracks = [];
         foreach ($tracks as $track) {
+            if ($track->getEffectiveAudioFileName() === null) {
+                continue;
+            }
+
             $artist = $track->getArtist();
             $artistProfile = $artist?->getArtistProfile();
 
             $normalizedTracks[] = [
                 'id' => $track->getId(),
                 'title' => $track->getTitle(),
-                'audioFileName' => $track->getAudioFileName(),
-                'coverFileName' => $track->getCoverImageName(),
+                'audioFileName' => $track->getEffectiveAudioFileName(),
+                'coverFileName' => $track->getEffectiveCoverImageName(),
                 'artistName' => $this->resolveArtistName($artist, $artistProfile),
                 'artistLocation' => $this->resolveArtistLocation($artistProfile),
                 'createdAt' => $track->getCreatedAt(),
                 'listenCount' => $this->resolveListenCount($track),
             ];
+
+            if (count($normalizedTracks) >= 5) {
+                break;
+            }
         }
 
         return $this->render('home/index.html.twig', [
