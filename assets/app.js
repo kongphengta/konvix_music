@@ -150,6 +150,21 @@ const initHomePlayer = () => {
         });
     };
 
+    const focusPlayerOnSelectedTrack = () => {
+        const playerBar = document.querySelector('.player-bar');
+        if (!playerBar) {
+            return;
+        }
+
+        const yOffset = window.innerWidth < 992 ? -90 : -40;
+        const top = playerBar.getBoundingClientRect().top + window.scrollY + yOffset;
+
+        window.scrollTo({
+            top,
+            behavior: 'smooth',
+        });
+    };
+
     const setTrack = (index, shouldAutoplay = true) => {
         const row = rows[index];
 
@@ -183,6 +198,8 @@ const initHomePlayer = () => {
         }
 
         audio.volume = Number(volumeControl.value) / 100;
+
+        focusPlayerOnSelectedTrack();
 
         if (shouldAutoplay) {
             const startPlayback = () => {

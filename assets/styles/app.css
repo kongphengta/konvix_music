@@ -638,6 +638,7 @@ body {
 .music-showcase {
     margin-top: 2rem;
     padding-bottom: 7rem;
+    scroll-margin-top: 110px;
 }
 
 .section-heading {
@@ -674,6 +675,8 @@ body {
     border-radius: 1.5rem;
     padding: 1.25rem;
     box-shadow: var(--shadow-soft);
+    position: relative;
+    z-index: 1;
 }
 
 .track-row {
@@ -685,6 +688,7 @@ body {
     border-radius: 1rem;
     border: 1px solid transparent;
     transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    scroll-margin-top: 120px;
 }
 
 .track-row + .track-row {
@@ -815,17 +819,82 @@ body {
 }
 
 .player-bar {
-    position: sticky;
-    bottom: 1.25rem;
+    position: relative;
     z-index: 20;
     margin-top: 2.5rem;
 }
 
+@media (max-width: 991.98px) {
+    .playlist-panel {
+        padding: 0.9rem;
+    }
+
+    .track-row {
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        gap: 0.7rem;
+        padding: 0.75rem 0.55rem;
+    }
+
+    .play-badge {
+        display: none;
+    }
+
+    .track-duration-btn {
+        min-width: auto;
+        justify-content: center;
+        padding: 0.35rem 0.5rem;
+        border-radius: 0.8rem;
+        background: rgba(139, 92, 246, 0.12);
+        border: 1px solid rgba(167, 139, 250, 0.24);
+    }
+
+    .track-duration-text {
+        display: none;
+    }
+
+    .player-panel {
+        min-height: auto;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 1.25rem;
+    }
+
+    .player-cover-box {
+        justify-content: center;
+    }
+
+    .player-art {
+        width: min(100%, 210px);
+        min-width: 120px;
+    }
+
+    .player-meta .fw-semibold {
+        font-size: clamp(1.6rem, 5vw, 2.3rem);
+    }
+
+    .player-progress {
+        gap: 0.55rem;
+    }
+
+    .player-volume {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .player-volume .form-range {
+        width: 100%;
+        max-width: 220px;
+    }
+}
+
+@media (min-width: 992px) {
+    .player-bar {
+        position: sticky;
+        bottom: 1.25rem;
+    }
+}
+
 .player-panel {
-    display: grid;
-    grid-template-columns: 210px minmax(0, 1fr) 120px;
-    align-items: center;
-    gap: 1.35rem;
     background: linear-gradient(135deg, rgba(12, 16, 28, 0.96), rgba(10, 15, 26, 0.9));
     border: 1px solid rgba(148, 163, 184, 0.16);
     border-radius: 1.75rem;
