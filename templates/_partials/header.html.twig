@@ -42,7 +42,7 @@
 										<a href="{{ path('app_artist_tracks') }}" class="user-dropdown__item" role="menuitem">🎵 My Tracks</a>
 									{% endif %}
 									<hr class="user-dropdown__divider">
-									<button class="user-dropdown__item user-dropdown__item--logout" data-user-dropdown-target="logoutTrigger" role="menuitem">🚪 Log out</button>
+									<button class="user-dropdown__item user-dropdown__item--logout" type="button" data-user-dropdown-target="logoutTrigger" data-csrf-token="{{ csrf_token('logout') }}" role="menuitem">🚪 Log out</button>
 								</div>
 							</div>
 						{% else %}

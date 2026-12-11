@@ -28,7 +28,7 @@ export default class extends Controller {
             }
         });
 
-        // Handle logout
+        // Handle logout with a confirmation modal before submitting the actual Symfony logout form.
         this.logoutTriggerTarget?.addEventListener('click', (e) => {
             e.preventDefault();
             this.close();
@@ -52,6 +52,9 @@ export default class extends Controller {
     showLogoutModal() {
         const modal = document.createElement('div');
         modal.className = 'logout-modal-overlay';
+
+        const csrfToken = this.logoutTriggerTarget?.dataset.csrfToken || '';
+
         modal.innerHTML = `
             <div class="logout-modal">
                 <div class="logout-modal__header">
@@ -61,8 +64,9 @@ export default class extends Controller {
                     <p>Êtes-vous sûr de vouloir vous déconnecter?</p>
                 </div>
                 <div class="logout-modal__footer">
-                    <button class="logout-modal__btn logout-modal__btn--cancel">Annuler</button>
+                    <button class="logout-modal__btn logout-modal__btn--cancel" type="button">Annuler</button>
                     <form method="POST" action="/logout" class="logout-modal__form">
+                        <input type="hidden" name="_token" value="${csrfToken}">
                         <button type="submit" class="logout-modal__btn logout-modal__btn--logout">Se déconnecter</button>
                     </form>
                 </div>
@@ -82,7 +86,6 @@ export default class extends Controller {
             }
         });
 
-        // Add fade-in animation
         setTimeout(() => {
             modal.classList.add('show');
         }, 10);

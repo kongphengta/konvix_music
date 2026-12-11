@@ -321,6 +321,87 @@ body {
     color: #ef4444;
 }
 
+.user-dropdown__logout-form {
+    display: block;
+    margin: 0;
+}
+
+.user-dropdown__logout-form .user-dropdown__item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.logout-modal-overlay.show {
+    opacity: 1;
+}
+
+.logout-modal {
+    width: min(440px, calc(100vw - 2rem));
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 1.2rem;
+    box-shadow: 0 30px 70px rgba(2, 6, 23, 0.7);
+    padding: 1.25rem;
+    color: #fff;
+    transform: translateY(10px);
+    transition: transform 0.2s ease;
+}
+
+.logout-modal-overlay.show .logout-modal {
+    transform: translateY(0);
+}
+
+.logout-modal__header h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    letter-spacing: -0.03em;
+}
+
+.logout-modal__body p {
+    margin: 0 0 1.25rem;
+    color: rgba(226, 232, 240, 0.85);
+}
+
+.logout-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.logout-modal__btn {
+    border-radius: 0.75rem;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-modal__btn--cancel {
+    background: transparent;
+    color: #e2e8f0;
+}
+
+.logout-modal__btn--logout {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fff;
+}
+
 .user-dropdown__divider {
     margin: 0.5rem 0;
     border: none;
@@ -917,6 +998,7 @@ body {
     width: 100%;
     margin: 0;
     row-gap: 1rem;
+    align-items: center;
 }
 
 .player-panel > .row > [class*="col-"] {
@@ -939,6 +1021,23 @@ body {
     justify-content: flex-start;
     position: relative;
     z-index: 1;
+    min-height: 180px;
+}
+
+.player-art {
+    width: 100%;
+    max-width: 180px;
+    aspect-ratio: 1;
+    border-radius: 1.3rem;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(96, 165, 250, 0.85));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2.2rem, 4vw, 3rem);
+    box-shadow: 0 30px 48px rgba(109, 40, 217, 0.3);
+    color: #fff;
+    background-size: cover;
+    background-position: center;
 }
 
 .player-info-block {
@@ -948,6 +1047,18 @@ body {
     min-width: 0;
     position: relative;
     z-index: 1;
+}
+
+.player-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
 }
 
 .player-meta {
