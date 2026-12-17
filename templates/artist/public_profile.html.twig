@@ -68,12 +68,14 @@
                                     </thead>
                                     <tbody>
                                         {% for track in tracks|slice(0, 8) %}
-                                            {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
+                                            {% set effectiveAudioName = track.effectiveAudioFileName ?? track.audioFileName %}
+                                            {% set effectiveCoverName = track.effectiveCoverImageName ?? track.coverImageName %}
+                                            {% set audioUrl = effectiveAudioName is not empty ? asset('uploads/tracks/audio/' ~ effectiveAudioName) : null %}
                                             <tr class="artist-track-row{% if loop.first %} is-active{% endif %}"
                                                 data-track-title="{{ track.title }}"
                                                 data-track-artist="{{ profile.artistName }}"
                                                 data-track-url="{{ audioUrl is not null ? audioUrl : '' }}"
-                                                data-track-cover="{{ track.coverImageName is not empty ? asset('uploads/tracks/covers/' ~ track.coverImageName) : '' }}"
+                                                data-track-cover="{{ effectiveCoverName is not empty ? asset('uploads/tracks/covers/' ~ effectiveCoverName) : '' }}"
                                                 data-track-listeners="{{ track.getListenCountLabel() }}"
                                                 data-track-duration="{{ track.durationLabel ?? '0:00' }}"
                                             >
@@ -145,7 +147,7 @@
                             </div>
                         </div>
 
-                        <section class="artist-albums-panel" id="artist-playlists">
+                        <section class="artist-albums-panel" id="artist-playlists" data-player-playlist>
                             <div class="artist-tracks-panel__header">
                                 <a href="#artist-playlists" class="artist-tracks-panel__title-link">Playlists</a>
                                 <a href="{{ path('app_artist_public_playlists', {'slug': profile.slug}) }}" class="artist-tracks-panel__view-all">View all</a>
@@ -155,15 +157,17 @@
                             <div class="artist-albums-grid">
                                 {% for i in 0..5 %}
                                     {% set track = albumTracks[i] ?? tracks[0] %}
+                                    {% set albumAudioName = track and (track.effectiveAudioFileName ?? track.audioFileName) ? (track.effectiveAudioFileName ?? track.audioFileName) : '' %}
+                                    {% set albumCoverName = track and (track.effectiveCoverImageName ?? track.coverImageName) ? (track.effectiveCoverImageName ?? track.coverImageName) : '' %}
                                     <article class="artist-album-card{% if loop.first %} is-active{% endif %}"
                                              data-track-title="{{ track ? track.title : 'New playlist' }}"
                                              data-track-artist="{{ profile.artistName }}"
-                                             data-track-url="{{ track and track.audioFileName ? asset('uploads/tracks/audio/' ~ track.audioFileName) : '' }}"
-                                             data-track-cover="{{ track and track.coverImageName ? asset('uploads/tracks/covers/' ~ track.coverImageName) : '' }}"
+                                             data-track-url="{{ albumAudioName ? asset('uploads/tracks/audio/' ~ albumAudioName) : '' }}"
+                                             data-track-cover="{{ albumCoverName ? asset('uploads/tracks/covers/' ~ albumCoverName) : '' }}"
                                              data-track-listeners="{{ track ? track.getListenCountLabel() : '0K listens' }}"
                                     >
-                                        {% if track and track.coverImageName %}
-                                            <img src="{{ asset('uploads/tracks/covers/' ~ track.coverImageName) }}" alt="{{ track.title }}" class="artist-album-card__cover">
+                                        {% if track and albumCoverName %}
+                                            <img src="{{ asset('uploads/tracks/covers/' ~ albumCoverName) }}" alt="{{ track.title }}" class="artist-album-card__cover">
                                         {% else %}
                                             <div class="artist-album-card__cover artist-album-card__cover--placeholder">♪</div>
                                         {% endif %}

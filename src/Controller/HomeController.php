@@ -17,7 +17,8 @@ final class HomeController extends AbstractController
 
         $normalizedTracks = [];
         foreach ($tracks as $track) {
-            if ($track->getEffectiveAudioFileName() === null) {
+            $audioFileName = $track->getEffectiveAudioFileName() ?? $track->getAudioFileName();
+            if ($audioFileName === null || trim((string) $audioFileName) === '') {
                 continue;
             }
 
@@ -27,8 +28,8 @@ final class HomeController extends AbstractController
             $normalizedTracks[] = [
                 'id' => $track->getId(),
                 'title' => $track->getTitle(),
-                'audioFileName' => $track->getEffectiveAudioFileName(),
-                'coverFileName' => $track->getEffectiveCoverImageName(),
+                'audioFileName' => $audioFileName,
+                'coverFileName' => $track->getEffectiveCoverImageName() ?? $track->getCoverImageName(),
                 'artistName' => $this->resolveArtistName($artist, $artistProfile),
                 'artistLocation' => $this->resolveArtistLocation($artistProfile),
                 'createdAt' => $track->getCreatedAt(),

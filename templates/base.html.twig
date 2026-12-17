@@ -48,5 +48,54 @@
     </head>
     <body>
         {% block body %}{% endblock %}
+
+        <script>
+            (function() {
+                const bindDropdown = (dropdown) => {
+                    if (!dropdown || dropdown.dataset.konvixBound === 'true') {
+                        return;
+                    }
+
+                    const trigger = dropdown.querySelector('[data-artist-dropdown-target="trigger"], [data-user-dropdown-target="trigger"]');
+                    if (!trigger) {
+                        return;
+                    }
+
+                    dropdown.dataset.konvixBound = 'true';
+
+                    trigger.addEventListener('click', function(event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+                        trigger.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+                    });
+
+                    document.addEventListener('click', function(event) {
+                        if (!dropdown.contains(event.target)) {
+                            trigger.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+
+                    document.addEventListener('keydown', function(event) {
+                        if (event.key === 'Escape') {
+                            trigger.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                };
+
+                const initDropdowns = () => {
+                    document.querySelectorAll('.artist-menu-dropdown, .user-dropdown').forEach(bindDropdown);
+                };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initDropdowns, { once: true });
+                } else {
+                    initDropdowns();
+                }
+
+                document.addEventListener('turbo:load', initDropdowns);
+                document.addEventListener('turbo:render', initDropdowns);
+            })();
+        </script>
     </body>
 </html>

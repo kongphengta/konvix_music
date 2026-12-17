@@ -11,28 +11,45 @@ import './styles/app.css';
 
 const initializedPlayers = new WeakSet();
 
-const initHomePlayer = () => {
-    const playlistRoot = document.querySelector('[data-player-playlist]');
+const initHeaderDropdowns = () => {
+    document.querySelectorAll('.artist-menu-dropdown, .user-dropdown').forEach((dropdown) => {
+        const trigger = dropdown.querySelector('[data-artist-dropdown-target="trigger"], [data-user-dropdown-target="trigger"]');
+        if (!trigger || dropdown.dataset.headerDropdownInitialized === 'true') {
+            return;
+        }
 
-    if (!playlistRoot || initializedPlayers.has(playlistRoot)) {
-        return;
-    }
+        dropdown.dataset.headerDropdownInitialized = 'true';
 
-    initializedPlayers.add(playlistRoot);
+        const applyState = (nextState) => {
+            trigger.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+        };
 
-    const rows = [...playlistRoot.querySelectorAll('.artist-track-row, .track-row')];
+        trigger.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            applyState(trigger.getAttribute('aria-expanded') !== 'true');
+        });
 
-    if (rows.length === 0) {
-        return;
-    }
+        document.addEventListener('click', (event) => {
+            if (!dropdown.contains(event.target)) {
+                applyState(false);
+            }
+        });
 
-    const resolveTrackFromRow = (row) => ({
-        title: row.dataset.trackTitle || 'Morceau',
-        artist: row.dataset.trackArtist || 'Artiste',
-        url: row.dataset.trackUrl || '',
-        cover: row.dataset.trackCover || '',
-        listeners: row.dataset.trackListeners || '0K Écoutes',
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                applyState(false);
+            }
+        });
     });
+};
+
+const initHomePlayer = () => {
+    const playlistRoots = [...document.querySelectorAll('[data-player-playlist]')];
+
+    if (playlistRoots.length === 0) {
+        return;
+    }
 
     const titleEl = document.getElementById('player-title');
     const artistEl = document.getElementById('player-artist');
@@ -51,8 +68,38 @@ const initHomePlayer = () => {
         return;
     }
 
+    if (playToggle.dataset.playerBound === 'true') {
+        return;
+    }
+
+    const rows = [];
+    const rowIndexByElement = new WeakMap();
+
+    playlistRoots.forEach((playlistRoot) => {
+        const rootElements = [...playlistRoot.querySelectorAll('.artist-track-row, .track-row, .artist-album-card')];
+
+        rootElements.forEach((element) => {
+            if (!rowIndexByElement.has(element)) {
+                rowIndexByElement.set(element, rows.length);
+                rows.push(element);
+            }
+        });
+    });
+
+    if (rows.length === 0) {
+        return;
+    }
+
     let currentIndex = 0;
     let isDraggingProgress = false;
+
+    const resolveTrackFromRow = (row) => ({
+        title: row.dataset.trackTitle || 'Morceau',
+        artist: row.dataset.trackArtist || 'Artiste',
+        url: row.dataset.trackUrl || '',
+        cover: row.dataset.trackCover || '',
+        listeners: row.dataset.trackListeners || '0K Écoutes',
+    });
 
     const formatTime = (seconds) => {
         if (!Number.isFinite(seconds) || seconds < 0) {
@@ -109,9 +156,11 @@ const initHomePlayer = () => {
         durationTimeEl.textContent = '0:00';
         playToggle.textContent = '▶';
         playToggle.setAttribute('aria-label', 'Lecture');
-        audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
+        if (audio && typeof audio.pause === 'function') {
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+        }
     };
 
     const updateActiveRow = () => {
@@ -134,33 +183,6 @@ const initHomePlayer = () => {
         playerArt.style.backgroundImage = `url('${coverUrl}')`;
         playerArt.style.backgroundSize = 'cover';
         playerArt.style.backgroundPosition = 'center';
-    };
-
-    const playAudioTrack = () => {
-        if (!audio.src) {
-            return;
-        }
-
-        audio.play().then(() => {
-            playToggle.textContent = '❚❚';
-            playToggle.setAttribute('aria-label', 'Pause');
-        }).catch(() => {
-            playToggle.textContent = '▶';
-            playToggle.setAttribute('aria-label', 'Lecture');
-        });
-    };
-
-    const focusPlayerOnSelectedTrack = () => {
-        const playerBar = document.querySelector('.player-panel');
-        if (!playerBar) {
-            return;
-        }
-
-        playerBar.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-            inline: 'nearest',
-        });
     };
 
     const setTrack = (index, shouldAutoplay = true) => {
@@ -197,7 +219,8 @@ const initHomePlayer = () => {
 
         audio.volume = Number(volumeControl.value) / 100;
 
-        focusPlayerOnSelectedTrack();
+        const playerBar = document.querySelector('.player-panel');
+        playerBar?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
 
         if (shouldAutoplay) {
             const startPlayback = () => {
@@ -215,81 +238,65 @@ const initHomePlayer = () => {
                 return;
             }
 
-            const onAudioReady = () => {
-                startPlayback();
-            };
-
-            audio.addEventListener('loadeddata', onAudioReady, { once: true });
-            audio.addEventListener('canplay', onAudioReady, { once: true });
+            audio.addEventListener('loadeddata', startPlayback, { once: true });
+            audio.addEventListener('canplay', startPlayback, { once: true });
         }
     };
 
-    const rowIndexByElement = new WeakMap();
-
-    rows.forEach((row, index) => {
-        rowIndexByElement.set(row, index);
-    });
-
-    playlistRoot.addEventListener('click', (event) => {
-        const playButton = event.target.closest('.track-play-btn, .track-duration-btn');
-
-        if (playButton) {
-            const row = playButton.closest('.artist-track-row, .track-row');
-            const index = row ? rowIndexByElement.get(row) : undefined;
-
-            if (typeof index === 'number') {
-                setTrack(index, true);
-            }
-
+    const selectTrackByElement = (element) => {
+        if (!element) {
             return;
         }
 
-        const clickedRow = event.target.closest('.artist-track-row, .track-row');
-
-        if (!clickedRow) {
-            const clickedAlbumCard = event.target.closest('.artist-album-card');
-            if (!clickedAlbumCard) {
-                return;
-            }
-
-            const targetIndex = rows.findIndex((row) => row.dataset.trackTitle === clickedAlbumCard.dataset.trackTitle && row.dataset.trackArtist === clickedAlbumCard.dataset.trackArtist);
-            const playIndex = targetIndex !== -1 ? targetIndex : Number.parseInt(clickedAlbumCard.dataset.index || '0', 10) % rows.length;
-
-            if (rows[playIndex] && rows[playIndex].dataset.trackUrl) {
-                setTrack(playIndex, true);
-            }
-
-            return;
-        }
-
-        const index = rowIndexByElement.get(clickedRow);
+        const index = rowIndexByElement.get(element);
         if (typeof index === 'number') {
             setTrack(index, true);
+            return;
         }
-    });
 
-    const albumCards = [...document.querySelectorAll('.artist-album-card')];
-    albumCards.forEach((card, index) => {
-        card.dataset.index = String(index);
-        const targetIndex = rows.findIndex((row) => row.dataset.trackTitle === card.dataset.trackTitle && row.dataset.trackArtist === card.dataset.trackArtist);
-        const playIndex = targetIndex !== -1 ? targetIndex : index % rows.length;
-        card.dataset.playIndex = String(playIndex);
+        const albumCard = element.closest('.artist-album-card');
+        if (!albumCard) {
+            return;
+        }
 
-        card.addEventListener('click', (event) => {
-            if (event.target.closest('button')) {
+        const targetIndex = rows.findIndex((row) => row.dataset.trackTitle === albumCard.dataset.trackTitle && row.dataset.trackArtist === albumCard.dataset.trackArtist);
+        const playIndex = targetIndex !== -1 ? targetIndex : Number.parseInt(albumCard.dataset.index || '0', 10) % rows.length;
+
+        if (rows[playIndex] && rows[playIndex].dataset.trackUrl) {
+            setTrack(playIndex, true);
+        }
+    };
+
+    playlistRoots.forEach((playlistRoot) => {
+        playlistRoot.addEventListener('click', (event) => {
+            const playButton = event.target.closest('.track-play-btn, .track-duration-btn');
+
+            if (playButton) {
+                const row = playButton.closest('.artist-track-row, .track-row');
+                selectTrackByElement(row);
                 return;
             }
 
-            if (rows[playIndex] && rows[playIndex].dataset.trackUrl) {
-                setTrack(playIndex, true);
+            const clickedRow = event.target.closest('.artist-track-row, .track-row');
+            if (clickedRow) {
+                selectTrackByElement(clickedRow);
+                return;
+            }
+
+            const clickedAlbumCard = event.target.closest('.artist-album-card');
+            if (clickedAlbumCard) {
+                selectTrackByElement(clickedAlbumCard);
             }
         });
+    });
+
+    rows.forEach((card, index) => {
+        card.dataset.index = String(index);
     });
 
     const listenButton = document.querySelector('.artist-profile-hero__actions .btn-primary');
     listenButton?.addEventListener('click', () => {
         const firstPlayableIndex = rows.findIndex((row) => row.dataset.trackUrl);
-
         if (firstPlayableIndex !== -1) {
             setTrack(firstPlayableIndex, true);
         }
@@ -304,12 +311,6 @@ const initHomePlayer = () => {
             }
 
             return;
-        }
-
-        const row = rows[currentIndex];
-        if (row) {
-            const { value, unit } = parseListenValue(row.dataset.trackListeners || '0K Écoutes');
-            listenersEl.textContent = formatListenValue(value, unit);
         }
 
         if (audio.paused) {
@@ -331,8 +332,7 @@ const initHomePlayer = () => {
     });
 
     volumeControl.addEventListener('input', (event) => {
-        const value = Number(event.target.value);
-        audio.volume = value / 100;
+        audio.volume = Number(event.target.value) / 100;
     });
 
     audio.addEventListener('play', () => {
@@ -364,6 +364,7 @@ const initHomePlayer = () => {
     });
 
     audio.volume = Number(volumeControl.value) / 100;
+    playToggle.dataset.playerBound = 'true';
 
     const initialIndex = rows.findIndex((row) => row.dataset.trackUrl);
     if (initialIndex !== -1) {
@@ -372,26 +373,42 @@ const initHomePlayer = () => {
         setPlayerFallback('Aucun morceau', 'Choisissez une piste');
         updateActiveRow();
     }
-
-    const currentTrack = rows[currentIndex] ? resolveTrackFromRow(rows[currentIndex]) : null;
-    if (currentTrack && currentTrack.url) {
-        titleEl.textContent = currentTrack.title;
-        artistEl.textContent = currentTrack.artist;
-        setCoverArt(currentTrack.cover);
-    }
 };
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHomePlayer, { once: true });
-} else {
+const initPage = () => {
+    initHeaderDropdowns();
     initHomePlayer();
+};
+
+window.KonvixMusicInit = initPage;
+
+const ensurePageInit = () => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPage, { once: true });
+        return;
+    }
+
+    initPage();
+};
+
+if (document.readyState !== 'loading') {
+    ensurePageInit();
+} else {
+    ensurePageInit();
 }
 
 window.addEventListener('pageshow', () => {
+    initHeaderDropdowns();
     initHomePlayer();
 });
 
 document.addEventListener('turbo:load', () => {
+    initHeaderDropdowns();
+    initHomePlayer();
+});
+
+document.addEventListener('turbo:render', () => {
+    initHeaderDropdowns();
     initHomePlayer();
 });
 

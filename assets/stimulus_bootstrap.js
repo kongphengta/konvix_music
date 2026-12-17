@@ -1,5 +1,7 @@
 import { startStimulusApp } from '@symfony/stimulus-bundle';
+import ArtistDropdownController from './controllers/artist_dropdown_controller.js';
+import UserDropdownController from './controllers/user_dropdown_controller.js';
 
 const app = startStimulusApp();
-// register any custom, 3rd party controllers here
-// app.register('some_controller_name', SomeImportedController);
+app.register('artist-dropdown', ArtistDropdownController);
+app.register('user-dropdown', UserDropdownController);
