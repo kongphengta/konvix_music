@@ -970,6 +970,22 @@ body {
         min-width: 120px;
     }
 
+    .home-player-panel .player-cover-box {
+        justify-content: center;
+        min-height: 160px;
+    }
+
+    .home-player-panel .player-art {
+        width: min(100%, 280px);
+        max-width: 280px;
+        min-width: 0;
+    }
+
+    .home-player-panel .player-meta .fw-semibold {
+        font-size: clamp(1.8rem, 6vw, 2.5rem);
+        white-space: normal;
+    }
+
     .player-info-block {
         width: 100%;
     }
@@ -1046,9 +1062,33 @@ body {
     min-height: 180px;
 }
 
-.player-art {
+.home-player-bar {
+    margin-top: 1.5rem;
+}
+
+.home-player-panel {
+    min-height: 220px;
+}
+
+.home-player-panel > .row {
     width: 100%;
-    max-width: 180px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.home-player-panel .player-cover-box {
+    min-height: 160px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.home-player-panel .player-art {
+    width: min(100%, 420px);
+    max-width: 420px;
+    min-width: 0;
     aspect-ratio: 1;
     border-radius: 1.3rem;
     background: linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(96, 165, 250, 0.85));
@@ -1060,6 +1100,7 @@ body {
     color: #fff;
     background-size: cover;
     background-position: center;
+    overflow: hidden;
 }
 
 .player-info-block {
@@ -1376,16 +1417,29 @@ body {
     margin-bottom: 1rem;
 }
 
-.artist-tracks-panel__header h2 {
+.artist-tracks-panel__header h2,
+.artist-tracks-panel__title-link {
     margin: 0;
     color: #fff;
     font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
     letter-spacing: -0.04em;
+    text-decoration: none;
 }
 
-.artist-tracks-panel__header span {
+.artist-tracks-panel__header span,
+.artist-tracks-panel__view-all {
     color: rgba(255, 255, 255, 0.72);
-    font-size: 0.9rem;
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.artist-tracks-panel__header .artist-tracks-panel__title-link:hover,
+.artist-tracks-panel__header .artist-tracks-panel__view-all:hover {
+    color: #ffffff;
+    text-decoration: none;
 }
 
 .artist-tracks-table-wrapper {

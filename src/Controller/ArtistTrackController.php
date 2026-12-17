@@ -137,6 +137,38 @@ final class ArtistTrackController extends AbstractController
         ]);
     }
 
+    #[Route('/artist/{slug}/playlists', name: 'app_artist_public_playlists', methods: ['GET'], requirements: ['slug' => '^(?!(?:dashboard|profile|tracks)$)[a-z0-9-]+$'])]
+    public function publicPlaylists(string $slug, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $profile = $entityManager->getRepository(ArtistProfile::class)->findOneBy(['slug' => strtolower(trim($slug))]);
+
+        if (!$profile) {
+            throw $this->createNotFoundException('This artist is not found.');
+        }
+
+        $page = max(1, (int) $request->query->get('page', 1));
+        $pageSize = 12;
+        $trackRepository = $entityManager->getRepository(Track::class);
+        $totalTracks = $trackRepository->count(['artist' => $profile->getUser()]);
+        $totalPages = $totalTracks > 0 ? (int) ceil($totalTracks / $pageSize) : 1;
+        $page = min($page, $totalPages);
+
+        $tracks = $trackRepository->findBy(
+            ['artist' => $profile->getUser()],
+            ['createdAt' => 'DESC'],
+            $pageSize,
+            ($page - 1) * $pageSize
+        );
+
+        return $this->render('artist/public_playlists.html.twig', [
+            'profile' => $profile,
+            'tracks' => $tracks,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalTracks' => $totalTracks,
+        ]);
+    }
+
     #[Route('/artist/tracks', name: 'app_artist_tracks', methods: ['GET'])]
     public function index(Request $request, EntityManagerInterface $entityManager): Response
     {

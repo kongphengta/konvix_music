@@ -145,10 +145,10 @@
                             </div>
                         </div>
 
-                        <section class="artist-albums-panel">
+                        <section class="artist-albums-panel" id="artist-playlists">
                             <div class="artist-tracks-panel__header">
-                                <h2>Playlists</h2>
-                                <span>View all</span>
+                                <a href="#artist-playlists" class="artist-tracks-panel__title-link">Playlists</a>
+                                <a href="{{ path('app_artist_public_playlists', {'slug': profile.slug}) }}" class="artist-tracks-panel__view-all">View all</a>
                             </div>
 
                             {% set albumTracks = tracks|slice(0, 6) %}
