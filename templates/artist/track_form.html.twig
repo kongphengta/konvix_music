@@ -40,33 +40,30 @@
                                 </div>
                             {% endif %}
 
-                            <form method="post" action="{{ actionPath }}" enctype="multipart/form-data" novalidate data-turbo="false">
+                            <form class="track-form" method="post" action="{{ actionPath }}" enctype="multipart/form-data" novalidate data-turbo="false">
                                 {% if isEdit %}
                                     <input type="hidden" name="_token" value="{{ csrf_token('edit_track_' ~ track.id) }}">
                                 {% else %}
                                     <input type="hidden" name="_token" value="{{ csrf_token('create_track') }}">
                                 {% endif %}
 
-                                <div class="mb-3">
+                                <div class="track-form__field">
                                     <label for="title" class="form-label text-white-50">Track title <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-lg auth-input" id="title" name="title" value="{{ formData.title|default('') }}" placeholder="Midnight Echo" required>
                                 </div>
 
-                                <div class="row g-3">
-                                    <div class="col-md-6">
+                                <div class="row g-3 track-form__grid">
+                                    <div class="col-md-6 track-form__field">
                                         <label for="genre" class="form-label text-white-50">Music genre</label>
                                         <select class="form-select form-select-lg auth-input" id="genre" name="genre">
-                                            <option value="">-- Select --</option>
-                                            <option value="Afrobeat" {{ (formData.genre|default(track.genre ?? '')) == 'Afrobeat' ? 'selected' : '' }}>Afrobeat</option>
+                                            <option value="">Select a genre</option>
+                                            <option value="Afrobeats" {{ (formData.genre|default(track.genre ?? '')) == 'Afrobeats' ? 'selected' : '' }}>Afrobeats</option>
                                             <option value="Blues" {{ (formData.genre|default(track.genre ?? '')) == 'Blues' ? 'selected' : '' }}>Blues</option>
-                                            <option value="Classique" {{ (formData.genre|default(track.genre ?? '')) == 'Classique' ? 'selected' : '' }}>Classique</option>
+                                            <option value="Classical" {{ (formData.genre|default(track.genre ?? '')) == 'Classical' ? 'selected' : '' }}>Classical</option>
                                             <option value="Country" {{ (formData.genre|default(track.genre ?? '')) == 'Country' ? 'selected' : '' }}>Country</option>
-                                            <option value="Country Rock" {{ (formData.genre|default(track.genre ?? '')) == 'Country Rock' ? 'selected' : '' }}>Country Rock</option>
-                                            <option value="Country Honky Tonk" {{ (formData.genre|default(track.genre ?? '')) == 'Country Honky Tonk' ? 'selected' : '' }}>Country Honky Tonk</option>
-                                            <option value="Country Boogie" {{ (formData.genre|default(track.genre ?? '')) == 'Country Boogie' ? 'selected' : '' }}>Country Boogie</option>
-                                            <option value="Country Modern" {{ (formData.genre|default(track.genre ?? '')) == 'Country Modern' ? 'selected' : '' }}>Country Modern</option>
                                             <option value="Dance" {{ (formData.genre|default(track.genre ?? '')) == 'Dance' ? 'selected' : '' }}>Dance</option>
-                                            <option value="Electro" {{ (formData.genre|default(track.genre ?? '')) == 'Electro' ? 'selected' : '' }}>Electro</option>
+                                            <option value="Electronic" {{ (formData.genre|default(track.genre ?? '')) == 'Electronic' ? 'selected' : '' }}>Electronic</option>
+                                            <option value="Folk" {{ (formData.genre|default(track.genre ?? '')) == 'Folk' ? 'selected' : '' }}>Folk</option>
                                             <option value="Funk" {{ (formData.genre|default(track.genre ?? '')) == 'Funk' ? 'selected' : '' }}>Funk</option>
                                             <option value="Gospel" {{ (formData.genre|default(track.genre ?? '')) == 'Gospel' ? 'selected' : '' }}>Gospel</option>
                                             <option value="Hip-Hop" {{ (formData.genre|default(track.genre ?? '')) == 'Hip-Hop' ? 'selected' : '' }}>Hip-Hop</option>
@@ -82,19 +79,20 @@
                                             <option value="Rock" {{ (formData.genre|default(track.genre ?? '')) == 'Rock' ? 'selected' : '' }}>Rock</option>
                                             <option value="Soul" {{ (formData.genre|default(track.genre ?? '')) == 'Soul' ? 'selected' : '' }}>Soul</option>
                                             <option value="Techno" {{ (formData.genre|default(track.genre ?? '')) == 'Techno' ? 'selected' : '' }}>Techno</option>
+                                            <option value="Trap" {{ (formData.genre|default(track.genre ?? '')) == 'Trap' ? 'selected' : '' }}>Trap</option>
                                             <option value="World" {{ (formData.genre|default(track.genre ?? '')) == 'World' ? 'selected' : '' }}>World</option>
                                             <option value="Autre" {{ (formData.genre|default(track.genre ?? '')) == 'Autre' ? 'selected' : '' }}>Other</option>
                                         </select>
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 track-form__field">
                                         <label for="playlist" class="form-label text-white-50">Playlist</label>
                                         <input type="text" class="form-control form-control-lg auth-input" id="playlist" name="playlist" value="{{ formData.playlist|default(track.playlist ?? '') }}" placeholder="Ex: Night Drive, Summer Session, Club edits">
                                     </div>
                                 </div>
 
-                                <div class="row g-3 mt-1">
-                                    <div class="col-md-6">
+                                <div class="row g-3 track-form__grid mt-1">
+                                    <div class="col-md-6 track-form__field">
                                         <label for="language" class="form-label text-white-50">Language</label>
                                         <select class="form-select form-select-lg auth-input" id="language" name="language">
                                             <option value="">-- Select --</option>
@@ -118,18 +116,18 @@
                                         </select>
                                     </div>
 
-                                    <div class="col-md-6">
+                                    <div class="col-md-6 track-form__field">
                                         <label for="duration" class="form-label text-white-50">Duration</label>
                                         <input type="text" class="form-control form-control-lg auth-input" id="duration" name="duration" value="{{ formData.duration|default(track.durationLabel ?? '') }}" placeholder="0:00">
                                     </div>
                                 </div>
 
-                                <div class="mb-3 mt-3">
+                                <div class="track-form__field track-form__field--wide">
                                     <label for="description" class="form-label text-white-50">Description</label>
                                     <textarea class="form-control auth-input" id="description" name="description" rows="5" placeholder="Describe your track, its vibe, and inspiration..." maxlength="1500">{{ formData.description|default(track.description ?? '') }}</textarea>
                                 </div>
 
-                                <div class="mb-3">
+                                <div class="track-form__field track-form__field--wide">
                                     <label for="audioFile" class="form-label text-white-50">Audio file {% if not isEdit %}<span class="text-danger">*</span>{% endif %}</label>
                                     <div class="file-upload-wrapper">
                                         <div class="d-flex align-items-center gap-2">

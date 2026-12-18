@@ -83,12 +83,12 @@ final class AuthController extends AbstractController
     ): Response {
         $errors = [];
         $formData = [
-            'firstName' => '',
-            'lastName' => '',
-            'username' => '',
-            'email' => '',
-            'city' => '',
-            'country' => '',
+            'firstName' => trim((string) $request->query->get('firstName', $request->request->get('firstName', ''))),
+            'lastName' => trim((string) $request->query->get('lastName', $request->request->get('lastName', ''))),
+            'username' => trim((string) $request->query->get('username', $request->request->get('username', ''))),
+            'email' => trim((string) $request->query->get('email', $request->request->get('email', ''))),
+            'city' => trim((string) $request->query->get('city', $request->request->get('city', ''))),
+            'country' => trim((string) $request->query->get('country', $request->request->get('country', ''))),
         ];
 
         if ($request->isMethod('POST')) {
@@ -382,7 +382,7 @@ final class AuthController extends AbstractController
                             : 'Votre compte artiste a été vérifié avec succès.');
 
                         if (in_array('ROLE_LISTENER', $user->getRoles(), true)) {
-                            return $this->redirectToRoute('app_home', [], Response::HTTP_SEE_OTHER);
+                            return $this->redirectToRoute('app_listener_dashboard', [], Response::HTTP_SEE_OTHER);
                         }
 
                         return $this->redirectToRoute('app_artist_profile', [], Response::HTTP_SEE_OTHER);
@@ -397,8 +397,41 @@ final class AuthController extends AbstractController
         ]);
     }
 
-    #[Route('/artist/profile', name: 'app_artist_profile', methods: ['GET', 'POST'])]
+    #[Route('/artist/profile', name: 'app_artist_profile', methods: ['GET'])]
     public function profile(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            $userId = $request->getSession()->get('verified_artist_id');
+            $user = $userId ? $entityManager->getRepository(User::class)->find($userId) : null;
+        }
+
+        if (!$user || !$user->isVerified()) {
+            $this->addFlash('error', 'Veuillez verifier votre compte avant de compléter votre profil artiste.');
+
+            return $this->redirectToRoute('app_verify', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $profile = $user->getArtistProfile();
+        if (null === $profile) {
+            return $this->redirectToRoute('app_artist_profile_edit', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('artist/profile.html.twig', [
+            'showForm' => false,
+            'profileData' => [
+                'artistName' => $profile->getArtistName(),
+                'slug' => $profile->getSlug(),
+                'bio' => $profile->getBio(),
+                'city' => $profile->getCity(),
+                'country' => $profile->getCountry(),
+            ],
+        ]);
+    }
+
+    #[Route('/artist/profile/edit', name: 'app_artist_profile_edit', methods: ['GET', 'POST'])]
+    public function editProfile(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
 
@@ -464,14 +497,78 @@ final class AuthController extends AbstractController
 
                 $this->addFlash('success', 'Votre profil artiste est prêt. Vous pouvez maintenant accéder à votre espace de travail.');
 
-                return $this->redirectToRoute('app_artist_dashboard', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_artist_profile', [], Response::HTTP_SEE_OTHER);
             }
         }
 
         return $this->render('artist/profile.html.twig', [
+            'showForm' => true,
             'errors' => $errors,
             'formData' => $formData,
         ]);
+    }
+
+    #[Route('/listener/dashboard', name: 'app_listener_dashboard', methods: ['GET'])]
+    public function listenerDashboard(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return $this->redirectToRoute('app_login', [], Response::HTTP_SEE_OTHER);
+        }
+
+        if (!$user->isVerified()) {
+            $this->addFlash('error', 'Veuillez vérifier votre compte avant d’accéder à votre espace privé.');
+
+            return $this->redirectToRoute('app_verify', ['email' => $user->getEmail()], Response::HTTP_SEE_OTHER);
+        }
+
+        if (in_array('ROLE_ARTIST', $user->getRoles(), true)) {
+            return $this->redirectToRoute('app_artist_dashboard', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $profileData = [
+            'firstName' => $user->getFirstName(),
+            'lastName' => $user->getLastName(),
+            'email' => $user->getEmail(),
+            'username' => $user->getUsername(),
+        ];
+
+        return $this->render('listener/dashboard.html.twig', [
+            'user' => $user,
+            'profile' => $profileData,
+        ]);
+    }
+
+    #[Route('/listener/become-artist', name: 'app_listener_become_artist', methods: ['GET'])]
+    public function becomeArtist(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return $this->redirectToRoute('app_login', [], Response::HTTP_SEE_OTHER);
+        }
+
+        if (!$user->isVerified()) {
+            $this->addFlash('error', 'Please verify your account before becoming an artist.');
+
+            return $this->redirectToRoute('app_verify', ['email' => $user->getEmail()], Response::HTTP_SEE_OTHER);
+        }
+
+        if (in_array('ROLE_ARTIST', $user->getRoles(), true)) {
+            return $this->redirectToRoute('app_artist_dashboard', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $user->setRoles(['ROLE_ARTIST']);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Your account has been upgraded to artist status. Complete your profile to start publishing.');
+
+        return $this->redirectToRoute('app_artist_profile', [
+            'firstName' => $user->getFirstName(),
+            'lastName' => $user->getLastName(),
+            'email' => $user->getEmail(),
+        ], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/artist/dashboard', name: 'app_artist_dashboard', methods: ['GET'])]

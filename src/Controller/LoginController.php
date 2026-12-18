@@ -12,6 +12,15 @@ final class LoginController extends AbstractController
     #[Route('/login', name: 'app_login')]
     public function index(AuthenticationUtils $authenticationUtils): Response
     {
+        $user = $this->getUser();
+        if ($user !== null) {
+            if (in_array('ROLE_ARTIST', $user->getRoles(), true)) {
+                return $this->redirectToRoute('app_artist_dashboard');
+            }
+
+            return $this->redirectToRoute('app_listener_dashboard');
+        }
+
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
 

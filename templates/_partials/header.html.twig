@@ -22,6 +22,9 @@
 							</button>
 							<div class="artist-menu-dropdown__menu" role="menu" data-artist-dropdown-target="menu">
 								<a href="{{ path('app_artist_public', {'slug': 'konvix-music'}) }}" class="artist-menu-dropdown__item" role="menuitem">Konvix Music</a>
+								{% for artist in artist_menu_items() %}
+									<a href="{{ path('app_artist_public', {'slug': artist.slug}) }}" class="artist-menu-dropdown__item" role="menuitem">{{ artist.name }}</a>
+								{% endfor %}
 							</div>
 						</div>
 					</nav>
@@ -40,6 +43,9 @@
 										<a href="{{ path('app_artist_dashboard') }}" class="user-dropdown__item" role="menuitem">📊 My Artist Space</a>
 										<a href="{{ path('app_artist_profile') }}" class="user-dropdown__item" role="menuitem">⚙️ Profile</a>
 										<a href="{{ path('app_artist_tracks') }}" class="user-dropdown__item" role="menuitem">🎵 My Tracks</a>
+									{% else %}
+										<a href="{{ path('app_listener_dashboard') }}" class="user-dropdown__item" role="menuitem">🏠 My private space</a>
+										<a href="{{ path('app_listener_become_artist') }}" class="user-dropdown__item" role="menuitem">🎤 Devenir artiste</a>
 									{% endif %}
 									<hr class="user-dropdown__divider">
 									<button class="user-dropdown__item user-dropdown__item--logout" type="button" data-user-dropdown-target="logoutTrigger" data-csrf-token="{{ csrf_token('logout') }}" role="menuitem">🚪 Log out</button>

@@ -62,16 +62,13 @@ final class ArtistTrackController extends AbstractController
     private function getAllowedTrackGenres(): array
     {
         return [
-            'Afrobeat',
+            'Afrobeats',
             'Blues',
-            'Classique',
+            'Classical',
             'Country',
-            'Country Rock',
-            'Country Honky Tonk',
-            'Country Boogie',
-            'Country Modern',
             'Dance',
-            'Electro',
+            'Electronic',
+            'Folk',
             'Funk',
             'Gospel',
             'Hip-Hop',
@@ -87,7 +84,11 @@ final class ArtistTrackController extends AbstractController
             'Rock',
             'Soul',
             'Techno',
+            'Trap',
             'World',
+            'Afrobeat',
+            'Classique',
+            'Electro',
             'Autre',
         ];
     }

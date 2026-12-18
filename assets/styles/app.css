@@ -509,6 +509,9 @@ body {
     border: 1px solid rgba(148, 163, 184, 0.2);
     color: var(--text-strong);
     border-radius: 0.8rem;
+    min-height: 52px;
+    padding: 0.9rem 1rem;
+    transition: all 0.2s ease;
 }
 
 .auth-input::placeholder {
@@ -520,6 +523,79 @@ body {
     border-color: rgba(159, 128, 255, 0.9);
     box-shadow: 0 0 0 0.25rem rgba(139, 92, 246, 0.18);
     color: #fff;
+}
+
+.form-select.auth-input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.7) 50%), linear-gradient(135deg, rgba(255, 255, 255, 0.7) 50%, transparent 50%);
+    background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 2.6rem;
+}
+
+.track-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.track-form__grid {
+    margin-top: 0.2rem;
+    margin-bottom: 0;
+}
+
+.track-form__field {
+    margin: 0;
+}
+
+.track-form__field--wide {
+    margin-top: 0.2rem;
+}
+
+.track-form .form-label {
+    margin-bottom: 0.55rem;
+    display: inline-block;
+}
+
+.track-form textarea.auth-input {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.track-form .btn {
+    min-height: 52px;
+    border-radius: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.track-form .btn:hover {
+    transform: translateY(-1px);
+}
+
+.track-form .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #2d6df6 100%);
+    border: 1px solid rgba(139, 92, 246, 0.8);
+    box-shadow: 0 16px 30px rgba(79, 70, 229, 0.28);
+}
+
+.track-form .btn-outline-secondary {
+    border-color: rgba(148, 163, 184, 0.24);
+    color: rgba(255, 255, 255, 0.82);
+    background: rgba(15, 23, 42, 0.46);
+}
+
+.track-form .btn-outline-secondary:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(15, 23, 42, 0.7);
+}
+
+@media (min-width: 992px) {
+    .auth-card .card-body {
+        padding: 2.25rem 2.5rem !important;
+    }
 }
 
 .auth-alert {

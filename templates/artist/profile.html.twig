@@ -15,60 +15,133 @@
                 {% endfor %}
             {% endfor %}
 
-            <div class="row justify-content-center">
-                <div class="col-12 col-lg-7">
-                    <div class="auth-card">
-                        <div class="card-body p-4 p-lg-5">
-                            <div class="mb-4">
-                                <p class="text-uppercase small text-secondary-light mb-1">Étape 3</p>
-                                <h1 class="h3 mb-1 text-white">Compléter votre profil artiste</h1>
-                                <p class="mb-0 text-white-50">Avant de publier un morceau, renseignez votre identité artistique.</p>
+            {% if showForm is defined and showForm %}
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-7">
+                        <div class="auth-card">
+                            <div class="card-body p-4 p-lg-5">
+                                <div class="mb-4">
+                                    <p class="text-uppercase small text-secondary-light mb-1">Step 3</p>
+                                    <h1 class="h3 mb-1 text-white">Complete your artist profile</h1>
+                                    <p class="mb-0 text-white-50">Before publishing a track, fill in your artistic identity.</p>
+                                </div>
+
+                                {% if errors is not empty %}
+                                    <div class="alert alert-danger auth-alert" role="alert">
+                                        <ul class="mb-0 ps-3">
+                                            {% for error in errors %}
+                                                <li>{{ error }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+
+                                <form method="post" action="{{ path('app_artist_profile_edit') }}" novalidate>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="artistName" class="form-label text-white-50">Artist name</label>
+                                            <input type="text" class="form-control form-control-lg auth-input" id="artistName" name="artistName" value="{{ formData.artistName|default('') }}" placeholder="Luna Wave" required>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label for="slug" class="form-label text-white-50">Public slug</label>
+                                            <input type="text" class="form-control form-control-lg auth-input" id="slug" name="slug" value="{{ formData.slug|default('') }}" placeholder="luna-wave" required>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label for="bio" class="form-label text-white-50">Bio</label>
+                                            <textarea class="form-control auth-input" id="bio" name="bio" rows="5" placeholder="Describe your musical universe...">{{ formData.bio|default('') }}</textarea>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label for="city" class="form-label text-white-50">City</label>
+                                            <input type="text" class="form-control form-control-lg auth-input" id="city" name="city" value="{{ formData.city|default('') }}" placeholder="Paris">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label for="country" class="form-label text-white-50">Country</label>
+                                            <input type="text" class="form-control form-control-lg auth-input" id="country" name="country" value="{{ formData.country|default('') }}" placeholder="France">
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Save profile</button>
+                                </form>
                             </div>
-
-                            {% if errors is not empty %}
-                                <div class="alert alert-danger auth-alert" role="alert">
-                                    <ul class="mb-0 ps-3">
-                                        {% for error in errors %}
-                                            <li>{{ error }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                            {% endif %}
-
-                            <form method="post" novalidate>
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label for="artistName" class="form-label text-white-50">Nom d’artiste</label>
-                                        <input type="text" class="form-control form-control-lg auth-input" id="artistName" name="artistName" value="{{ formData.artistName|default('') }}" placeholder="Luna Wave" required>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="slug" class="form-label text-white-50">Slug public</label>
-                                        <input type="text" class="form-control form-control-lg auth-input" id="slug" name="slug" value="{{ formData.slug|default('') }}" placeholder="luna-wave" required>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label for="bio" class="form-label text-white-50">Bio</label>
-                                        <textarea class="form-control auth-input" id="bio" name="bio" rows="5" placeholder="Décrivez votre univers musical...">{{ formData.bio|default('') }}</textarea>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="city" class="form-label text-white-50">Ville</label>
-                                        <input type="text" class="form-control form-control-lg auth-input" id="city" name="city" value="{{ formData.city|default('') }}" placeholder="Paris">
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label for="country" class="form-label text-white-50">Pays</label>
-                                        <input type="text" class="form-control form-control-lg auth-input" id="country" name="country" value="{{ formData.country|default('') }}" placeholder="France">
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Enregistrer le profil</button>
-                            </form>
                         </div>
                     </div>
                 </div>
-            </div>
+            {% else %}
+                <div class="artist-profile-summary">
+                    <div class="artist-profile-summary__avatar" aria-label="Artist avatar">
+                        {% set nameParts = profileData.artistName|split(' ') %}
+                        {% set firstLetter = nameParts[0]|default('A')|first|upper %}
+                        {% set secondLetter = nameParts[1]|default('')|first|upper %}
+                        {{ firstLetter ~ secondLetter }}
+                    </div>
+
+                    <div class="artist-profile-summary__content">
+                        <div class="artist-profile-summary__badges">
+                            <span class="artist-profile-pill">Artist</span>
+                            <span class="artist-profile-pill artist-profile-pill--soft">Public profile</span>
+                        </div>
+                        <h1>{{ profileData.artistName }}</h1>
+                        <div class="artist-profile-summary__meta">
+                            {% if profileData.city or profileData.country %}
+                                <span>{{ profileData.city ?: 'City not specified' }}</span>
+                                {% if profileData.city and profileData.country %}<span class="artist-profile-summary__dot">•</span>{% endif %}
+                                <span>{{ profileData.country ?: 'Country not specified' }}</span>
+                            {% else %}
+                                <span>Location not specified</span>
+                            {% endif %}
+                        </div>
+                        <p class="artist-profile-summary__bio">{{ profileData.bio ?: 'No bio yet. Add a short description to present your sound and identity.' }}</p>
+                    </div>
+
+                    <div class="artist-profile-summary__actions">
+                        <a href="{{ path('app_artist_profile_edit') }}" class="btn btn-outline-light artist-profile-summary__button">Edit profile</a>
+                        {% if profileData.slug %}
+                            <a href="{{ path('app_artist_public', {'slug': profileData.slug}) }}" class="btn btn-primary artist-profile-summary__button">View public page</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="artist-profile-grid">
+                    <article class="artist-profile-card artist-profile-card--featured">
+                        <div class="artist-profile-card__label">Identity</div>
+                        <h2>Artist information</h2>
+                        <div class="artist-profile-info-list">
+                            <div class="artist-profile-info-item">
+                                <span class="artist-profile-info-item__label">Artist name</span>
+                                <strong>{{ profileData.artistName }}</strong>
+                            </div>
+                            <div class="artist-profile-info-item">
+                                <span class="artist-profile-info-item__label">Slug</span>
+                                <strong>{{ profileData.slug ?: 'Not defined' }}</strong>
+                            </div>
+                            <div class="artist-profile-info-item">
+                                <span class="artist-profile-info-item__label">Location</span>
+                                <strong>{{ profileData.city ?: 'Not specified' }}{% if profileData.city and profileData.country %} · {% endif %}{{ profileData.country ?: 'Not specified' }}</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="artist-profile-card">
+                        <div class="artist-profile-card__label">Overview</div>
+                        <div class="artist-profile-stat-grid">
+                            <div class="artist-profile-stat">
+                                <span>Tracks</span>
+                                <strong>0</strong>
+                            </div>
+                            <div class="artist-profile-stat">
+                                <span>Listens</span>
+                                <strong>0</strong>
+                            </div>
+                        </div>
+                        <a href="{{ path('app_artist_tracks_new') }}" class="btn btn-primary w-100 mt-3">Publish a track</a>
+                        <a href="{{ path('app_artist_tracks') }}" class="btn btn-outline-light w-100 mt-2">Manage tracks</a>
+                    </article>
+                </div>
+            {% endif %}
         </div>
     </main>
 
