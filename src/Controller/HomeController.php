@@ -17,9 +17,17 @@ final class HomeController extends AbstractController
 
         $normalizedTracks = [];
         foreach ($tracks as $track) {
-            $audioFileName = $track->getEffectiveAudioFileName() ?? $track->getAudioFileName();
+            $audioFileName = $track->getEffectiveAudioFileName();
             if ($audioFileName === null || trim((string) $audioFileName) === '') {
-                continue;
+                $audioFileName = $track->getAudioFileName();
+                if ($audioFileName === null || trim((string) $audioFileName) === '') {
+                    continue;
+                }
+
+                $actualAudioPath = __DIR__ . '/../../public/uploads/tracks/audio/' . $audioFileName;
+                if (!is_file($actualAudioPath)) {
+                    continue;
+                }
             }
 
             $artist = $track->getArtist();

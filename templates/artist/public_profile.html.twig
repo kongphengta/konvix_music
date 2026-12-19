@@ -72,6 +72,8 @@
                                             {% set effectiveCoverName = track.effectiveCoverImageName ?? track.coverImageName %}
                                             {% set audioUrl = effectiveAudioName is not empty ? asset('uploads/tracks/audio/' ~ effectiveAudioName) : null %}
                                             <tr class="artist-track-row{% if loop.first %} is-active{% endif %}"
+                                                data-track-id="{{ track.id }}"
+                                                data-listen-url="{{ path('app_track_listen', {id: track.id}) }}"
                                                 data-track-title="{{ track.title }}"
                                                 data-track-artist="{{ profile.artistName }}"
                                                 data-track-url="{{ audioUrl is not null ? audioUrl : '' }}"
@@ -93,10 +95,10 @@
                                                 </td>
                                                 <td class="artist-tracks-table__artist-cell">
                                                     <div class="artist-tracks-table__artist-inline">
-                                                        <span class="artist-tracks-table__artist-actions">
-                                                            <span class="artist-tracks-table__mini-action">♡</span>
+                                                        <div class="artist-tracks-table__artist-actions">
+                                                            {% include '_partials/favorite_button.html.twig' with {track: track} only %}
                                                             <span class="artist-tracks-table__mini-ellipsis">⋯</span>
-                                                        </span>
+                                                        </div>
                                                         <span class="artist-tracks-table__artist-name">{{ profile.artistName }}</span>
                                                     </div>
                                                 </td>
@@ -142,7 +144,7 @@
 
                                 <div class="player-volume">
                                     <span class="text-white-50">🔊</span>
-                                    <input class="form-range" type="range" min="0" max="100" value="72" aria-label="Volume" id="volume-control" />
+                                    <input class="form-range" type="range" min="0" max="100" value="100" aria-label="Volume" aria-valuetext="100%" id="volume-control" />
                                 </div>
                             </div>
                         </div>
@@ -160,6 +162,8 @@
                                     {% set albumAudioName = track and (track.effectiveAudioFileName ?? track.audioFileName) ? (track.effectiveAudioFileName ?? track.audioFileName) : '' %}
                                     {% set albumCoverName = track and (track.effectiveCoverImageName ?? track.coverImageName) ? (track.effectiveCoverImageName ?? track.coverImageName) : '' %}
                                     <article class="artist-album-card{% if loop.first %} is-active{% endif %}"
+                                             data-track-id="{{ track ? track.id : '' }}"
+                                             data-listen-url="{{ track ? path('app_track_listen', {id: track.id}) : '' }}"
                                              data-track-title="{{ track ? track.title : 'New playlist' }}"
                                              data-track-artist="{{ profile.artistName }}"
                                              data-track-url="{{ albumAudioName ? asset('uploads/tracks/audio/' ~ albumAudioName) : '' }}"

@@ -3,9 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\ArtistProfile;
+use App\Entity\Favorite;
 use App\Entity\Track;
 use App\Entity\User;
 use App\Entity\UserVerification;
+use App\Repository\TrackListenRepository;
+use App\Repository\TrackRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -413,6 +416,10 @@ final class AuthController extends AbstractController
             return $this->redirectToRoute('app_verify', [], Response::HTTP_SEE_OTHER);
         }
 
+        if (!in_array('ROLE_ARTIST', $user->getRoles(), true)) {
+            return $this->redirectToRoute('app_listener_dashboard', [], Response::HTTP_SEE_OTHER);
+        }
+
         $profile = $user->getArtistProfile();
         if (null === $profile) {
             return $this->redirectToRoute('app_artist_profile_edit', [], Response::HTTP_SEE_OTHER);
@@ -444,6 +451,10 @@ final class AuthController extends AbstractController
             $this->addFlash('error', 'Veuillez verifier votre compte avant de compléter votre profil artiste.');
 
             return $this->redirectToRoute('app_verify', [], Response::HTTP_SEE_OTHER);
+        }
+
+        if (!in_array('ROLE_ARTIST', $user->getRoles(), true)) {
+            return $this->redirectToRoute('app_listener_dashboard', [], Response::HTTP_SEE_OTHER);
         }
 
         $errors = [];
@@ -505,11 +516,16 @@ final class AuthController extends AbstractController
             'showForm' => true,
             'errors' => $errors,
             'formData' => $formData,
+            'canCancelArtistSetup' => null === $user->getArtistProfile(),
         ]);
     }
 
     #[Route('/listener/dashboard', name: 'app_listener_dashboard', methods: ['GET'])]
-    public function listenerDashboard(Request $request, EntityManagerInterface $entityManager): Response
+    public function listenerDashboard(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        TrackListenRepository $trackListenRepository,
+    ): Response
     {
         $user = $this->getUser();
 
@@ -533,14 +549,21 @@ final class AuthController extends AbstractController
             'email' => $user->getEmail(),
             'username' => $user->getUsername(),
         ];
+        $favorites = $entityManager->getRepository(Favorite::class)->findBy(
+            ['user' => $user],
+            ['createdAt' => 'DESC']
+        );
+        $listeningHistory = $trackListenRepository->findRecentForListener($user);
 
         return $this->render('listener/dashboard.html.twig', [
             'user' => $user,
             'profile' => $profileData,
+            'favorites' => $favorites,
+            'listeningHistory' => $listeningHistory,
         ]);
     }
 
-    #[Route('/listener/become-artist', name: 'app_listener_become_artist', methods: ['GET'])]
+    #[Route('/listener/become-artist', name: 'app_listener_become_artist', methods: ['GET', 'POST'])]
     public function becomeArtist(Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->getUser();
@@ -559,6 +582,14 @@ final class AuthController extends AbstractController
             return $this->redirectToRoute('app_artist_dashboard', [], Response::HTTP_SEE_OTHER);
         }
 
+        if (!$request->isMethod('POST')) {
+            return $this->render('listener/become_artist.html.twig');
+        }
+
+        if (!$this->isCsrfTokenValid('listener_become_artist', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
         $user->setRoles(['ROLE_ARTIST']);
         $entityManager->flush();
 
@@ -571,8 +602,39 @@ final class AuthController extends AbstractController
         ], Response::HTTP_SEE_OTHER);
     }
 
+    #[Route('/artist/setup/cancel', name: 'app_artist_setup_cancel', methods: ['POST'])]
+    public function cancelArtistSetup(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            return $this->redirectToRoute('app_login', [], Response::HTTP_SEE_OTHER);
+        }
+
+        if (!$this->isCsrfTokenValid('artist_setup_cancel', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+
+        if ($user->getArtistProfile() !== null) {
+            $this->addFlash('error', 'Votre profil artiste existe déjà. Il ne peut plus être annulé depuis cet écran.');
+
+            return $this->redirectToRoute('app_artist_profile', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $user->setRoles(['ROLE_LISTENER']);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Votre compte auditeur a été restauré.');
+
+        return $this->redirectToRoute('app_listener_dashboard', [], Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/artist/dashboard', name: 'app_artist_dashboard', methods: ['GET'])]
-    public function dashboard(Request $request, EntityManagerInterface $entityManager): Response
+    public function dashboard(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        TrackListenRepository $trackListenRepository,
+        TrackRepository $trackRepository,
+    ): Response
     {
         $user = $this->getUser();
 
@@ -595,11 +657,15 @@ final class AuthController extends AbstractController
         }
 
         $trackCount = $entityManager->getRepository(Track::class)->count(['artist' => $user]);
+        $listenCount = $trackListenRepository->countForArtist($user);
+        $topTracks = $trackRepository->findMostListenedByArtist($user);
 
         return $this->render('artist/dashboard.html.twig', [
             'user' => $user,
             'profile' => $profile,
             'trackCount' => $trackCount,
+            'listenCount' => $listenCount,
+            'topTracks' => $topTracks,
         ]);
     }
 }

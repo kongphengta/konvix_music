@@ -56,7 +56,32 @@
                                 <div class="col-md-6">
                                     <div class="border border-secondary rounded-4 p-3 h-100">
                                         <div class="text-white-50 small">Listens</div>
-                                        <div class="display-6 text-white mt-2">0</div>
+                                        <div class="display-6 text-white mt-2">{{ listenCount ?? 0 }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="auth-card">
+                                        <div class="card-body p-4">
+                                            <p class="text-uppercase small text-secondary-light mb-2">Performance</p>
+                                            <h2 class="h5 text-white mb-4">Your most listened tracks</h2>
+
+                                            {% if topTracks is empty %}
+                                                <p class="text-white-50 mb-0">Your listening statistics will appear here after publishing and playing your tracks.</p>
+                                            {% else %}
+                                                <div class="list-group list-group-flush">
+                                                    {% for track in topTracks %}
+                                                        <div class="list-group-item d-flex justify-content-between align-items-center gap-3 bg-transparent border-secondary px-0 py-3">
+                                                            <div class="min-w-0">
+                                                                <strong class="text-white d-block text-truncate">{{ track.title }}</strong>
+                                                                <span class="text-white-50 small">{{ track.playlist ?: 'Featured' }}</span>
+                                                            </div>
+                                                            <span class="badge rounded-pill text-bg-light">{{ track.listenCountLabel }}</span>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
                                     </div>
                                 </div>
                             </div>

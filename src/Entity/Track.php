@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\TrackRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
@@ -38,6 +40,9 @@ class Track
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $duration = null;
 
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $listenCount = 0;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $audioFileName = null;
 
@@ -56,9 +61,16 @@ class Track
     #[Vich\UploadableField(mapping: 'tracks_cover', fileNameProperty: 'coverImageName')]
     private ?File $coverImage = null;
 
+    /**
+     * @var Collection<int, Favorite>
+     */
+    #[ORM\OneToMany(mappedBy: 'track', targetEntity: Favorite::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $favorites;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->favorites = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -181,6 +193,8 @@ class Track
             if (is_file($currentPath)) {
                 return $fileName;
             }
+
+            return null;
         }
 
         if (!is_dir($basePath)) {
@@ -251,10 +265,32 @@ class Track
 
     public function getListenCountLabel(): string
     {
-        $seed = (int) ($this->id ?? 1);
-        $count = 14.2 + (($seed * 137) % 31) / 10;
+        if ($this->listenCount < 1000) {
+            return sprintf('%d Écoute%s', $this->listenCount, 1 === $this->listenCount ? '' : 's');
+        }
 
-        return number_format($count, 1, '.', '') . 'K Écoutes';
+        $count = $this->listenCount / 1000;
+
+        return rtrim(rtrim(number_format($count, 1, '.', ''), '0'), '.') . 'K Écoutes';
+    }
+
+    public function getListenCount(): int
+    {
+        return $this->listenCount;
+    }
+
+    public function incrementListenCount(): static
+    {
+        ++$this->listenCount;
+
+        return $this;
+    }
+
+    public function decrementListenCount(): static
+    {
+        $this->listenCount = max(0, $this->listenCount - 1);
+
+        return $this;
     }
 
     public function getCreatedAt(): ?\DateTimeImmutable
@@ -308,6 +344,33 @@ class Track
 
         if ($coverImage) {
             $this->updatedAt = new \DateTimeImmutable();
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Favorite>
+     */
+    public function getFavorites(): Collection
+    {
+        return $this->favorites;
+    }
+
+    public function addFavorite(Favorite $favorite): static
+    {
+        if (!$this->favorites->contains($favorite)) {
+            $this->favorites->add($favorite);
+            $favorite->setTrack($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavorite(Favorite $favorite): static
+    {
+        if ($this->favorites->removeElement($favorite) && $favorite->getTrack() === $this) {
+            $favorite->setTrack(null);
         }
 
         return $this;

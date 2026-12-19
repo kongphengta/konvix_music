@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konvix Music | Become an artist{% endblock %}
+
+{% block body %}
+    {% include '_partials/header.html.twig' %}
+
+    <main class="auth-shell">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-7">
+                    <section class="auth-card">
+                        <div class="card-body p-4 p-lg-5">
+                            <p class="text-uppercase small text-secondary-light mb-2">Artist account</p>
+                            <h1 class="h3 text-white mb-3">Ready to publish your music?</h1>
+                            <p class="text-white-50 mb-4">Your account will switch to artist mode. You will then need to complete your public artist profile before publishing tracks.</p>
+
+                            <form method="post" action="{{ path('app_listener_become_artist') }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('listener_become_artist') }}">
+                                <div class="d-grid gap-3">
+                                    <button type="submit" class="btn btn-primary btn-lg">Confirm and become an artist</button>
+                                    <a href="{{ path('app_listener_dashboard') }}" class="btn btn-outline-light btn-lg">Keep my listener account</a>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    {% include '_partials/footer.html.twig' %}
+{% endblock %}

@@ -10,6 +10,15 @@ import './styles/app.css';
  */
 
 const initializedPlayers = new WeakSet();
+let activeAudio = null;
+
+const activateAudio = (audio) => {
+    if (activeAudio && activeAudio !== audio) {
+        activeAudio.pause();
+    }
+
+    activeAudio = audio;
+};
 
 const initHeaderDropdowns = () => {
     document.querySelectorAll('.artist-menu-dropdown, .user-dropdown').forEach((dropdown) => {
@@ -63,6 +72,8 @@ const initHomePlayer = () => {
     const volumeControl = document.getElementById('volume-control');
     const playerArt = document.getElementById('player-art');
     const audio = document.getElementById('artist-public-audio') || new Audio();
+    let audioContext = null;
+    let gainNode = null;
 
     if (!titleEl || !artistEl || !listenersEl || !playToggle || !progressBar || !currentTimeEl || !durationTimeEl || !volumeControl || !playerArt) {
         return;
@@ -92,8 +103,62 @@ const initHomePlayer = () => {
 
     let currentIndex = 0;
     let isDraggingProgress = false;
+    const recordedTrackIds = new Set();
+
+    const getVolumeLevel = () => Math.max(0, Math.min(1, Number(volumeControl.value) / 100));
+
+    const initAudioGain = () => {
+        if (gainNode) {
+            return true;
+        }
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+            return false;
+        }
+
+        try {
+            audioContext = new AudioContextClass();
+            const source = audioContext.createMediaElementSource(audio);
+            gainNode = audioContext.createGain();
+            const compressor = audioContext.createDynamicsCompressor();
+
+            compressor.threshold.value = -10;
+            compressor.knee.value = 8;
+            compressor.ratio.value = 4;
+            compressor.attack.value = 0.003;
+            compressor.release.value = 0.25;
+
+            source.connect(gainNode);
+            gainNode.connect(compressor);
+            compressor.connect(audioContext.destination);
+            gainNode.gain.value = getVolumeLevel();
+            audio.volume = 1;
+
+            return true;
+        } catch {
+            audioContext = null;
+            gainNode = null;
+            return false;
+        }
+    };
+
+    const applyVolume = () => {
+        const volume = getVolumeLevel();
+        volumeControl.setAttribute('aria-valuetext', `${Math.round(volume * 100)}%`);
+
+        if (gainNode) {
+            gainNode.gain.setTargetAtTime(volume, audioContext.currentTime, 0.01);
+            audio.volume = 1;
+            return;
+        }
+
+        audio.volume = volume;
+    };
 
     const resolveTrackFromRow = (row) => ({
+        id: row.dataset.trackId || '',
+        listenUrl: row.dataset.listenUrl || '',
         title: row.dataset.trackTitle || 'Morceau',
         artist: row.dataset.trackArtist || 'Artiste',
         url: row.dataset.trackUrl || '',
@@ -118,11 +183,11 @@ const initHomePlayer = () => {
         const match = normalized.match(/(\d+(?:[.,]\d+)?)([KMB]?)/i);
 
         if (!match) {
-            return { value: 0, unit: 'K' };
+            return { value: 0, unit: '' };
         }
 
         const numericValue = Number.parseFloat(match[1].replace(',', '.'));
-        const unit = (match[2] || 'K').toUpperCase();
+        const unit = (match[2] || '').toUpperCase();
 
         return {
             value: unit === 'M' ? numericValue * 1000 : numericValue,
@@ -134,6 +199,11 @@ const initHomePlayer = () => {
         const safeValue = Number.isFinite(value) ? value : 0;
         const normalizedUnit = (unit || 'K').toUpperCase();
 
+        if (unit === '') {
+            const wholeValue = Math.max(0, Math.round(safeValue));
+            return `${wholeValue} Écoute${wholeValue === 1 ? '' : 's'}`;
+        }
+
         if (normalizedUnit === 'M') {
             const displayValue = safeValue >= 1000 ? (safeValue / 1000).toFixed(1).replace(/\.0$/, '') : (safeValue / 1000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
             return `${displayValue}M Écoutes`;
@@ -142,6 +212,49 @@ const initHomePlayer = () => {
         const displayValue = safeValue >= 100 ? safeValue.toFixed(0) : safeValue.toFixed(1).replace(/\.0$/, '');
 
         return `${displayValue}K Écoutes`;
+    };
+
+    const recordTrackListen = async (row) => {
+        const { id, listenUrl } = resolveTrackFromRow(row);
+        if (!id || !listenUrl || recordedTrackIds.has(id)) {
+            return;
+        }
+
+        const csrfToken = document.querySelector('meta[name="track-listen-csrf-token"]')?.content;
+        if (!csrfToken) {
+            return;
+        }
+
+        recordedTrackIds.add(id);
+
+        try {
+            const response = await fetch(listenUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-Token': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                keepalive: true,
+            });
+
+            if (!response.ok) {
+                recordedTrackIds.delete(id);
+                return;
+            }
+
+            const result = await response.json();
+            if (!result?.label) {
+                return;
+            }
+
+            row.dataset.trackListeners = result.label;
+            if (row === rows[currentIndex]) {
+                listenersEl.textContent = result.label;
+            }
+        } catch {
+            recordedTrackIds.delete(id);
+        }
     };
 
     const setPlayerFallback = (label = 'Aucun morceau', artist = 'Choisissez une piste') => {
@@ -217,7 +330,7 @@ const initHomePlayer = () => {
             audio.currentTime = 0;
         }
 
-        audio.volume = Number(volumeControl.value) / 100;
+        applyVolume();
 
         const playerBar = document.querySelector('.player-panel');
         playerBar?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
@@ -269,6 +382,10 @@ const initHomePlayer = () => {
 
     playlistRoots.forEach((playlistRoot) => {
         playlistRoot.addEventListener('click', (event) => {
+            if (event.target.closest('.favorite-control')) {
+                return;
+            }
+
             const playButton = event.target.closest('.track-play-btn, .track-duration-btn');
 
             if (playButton) {
@@ -332,12 +449,17 @@ const initHomePlayer = () => {
     });
 
     volumeControl.addEventListener('input', (event) => {
-        audio.volume = Number(event.target.value) / 100;
+        applyVolume();
     });
 
     audio.addEventListener('play', () => {
+        activateAudio(audio);
+        if (initAudioGain() && audioContext.state === 'suspended') {
+            audioContext.resume().catch(() => {});
+        }
         playToggle.textContent = '❚❚';
         playToggle.setAttribute('aria-label', 'Pause');
+        recordTrackListen(rows[currentIndex]);
     });
 
     audio.addEventListener('pause', () => {
@@ -363,7 +485,7 @@ const initHomePlayer = () => {
         setTrack(nextIndex, true);
     });
 
-    audio.volume = Number(volumeControl.value) / 100;
+    applyVolume();
     playToggle.dataset.playerBound = 'true';
 
     const initialIndex = rows.findIndex((row) => row.dataset.trackUrl);
@@ -375,9 +497,52 @@ const initHomePlayer = () => {
     }
 };
 
+const initStandaloneListenTracking = () => {
+    document.querySelectorAll('audio[data-listen-url][data-track-id]').forEach((audio) => {
+        if (audio.dataset.listenTrackingBound === 'true') {
+            return;
+        }
+
+        audio.dataset.listenTrackingBound = 'true';
+        audio.addEventListener('play', async () => {
+            activateAudio(audio);
+
+            if (audio.dataset.listenRecorded === 'true') {
+                return;
+            }
+
+            const csrfToken = document.querySelector('meta[name="track-listen-csrf-token"]')?.content;
+            if (!csrfToken) {
+                return;
+            }
+
+            audio.dataset.listenRecorded = 'true';
+
+            try {
+                const response = await fetch(audio.dataset.listenUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-Token': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                    keepalive: true,
+                });
+
+                if (!response.ok) {
+                    delete audio.dataset.listenRecorded;
+                }
+            } catch {
+                delete audio.dataset.listenRecorded;
+            }
+        });
+    });
+};
+
 const initPage = () => {
     initHeaderDropdowns();
     initHomePlayer();
+    initStandaloneListenTracking();
 };
 
 window.KonvixMusicInit = initPage;
@@ -400,16 +565,30 @@ if (document.readyState !== 'loading') {
 window.addEventListener('pageshow', () => {
     initHeaderDropdowns();
     initHomePlayer();
+    initStandaloneListenTracking();
+});
+
+window.addEventListener('pagehide', () => {
+    activeAudio?.pause();
+});
+
+document.addEventListener('turbo:before-render', () => {
+    if (activeAudio) {
+        activeAudio.pause();
+        activeAudio = null;
+    }
 });
 
 document.addEventListener('turbo:load', () => {
     initHeaderDropdowns();
     initHomePlayer();
+    initStandaloneListenTracking();
 });
 
 document.addEventListener('turbo:render', () => {
     initHeaderDropdowns();
     initHomePlayer();
+    initStandaloneListenTracking();
 });
 
 console.log('Konvix Music - bootstrap chargé via AssetMapper.');

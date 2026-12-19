@@ -53,6 +53,120 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="col-12">
+                            <section class="auth-card" aria-labelledby="favorite-tracks-title">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                                        <div>
+                                            <p class="text-uppercase small text-secondary-light mb-2">Your collection</p>
+                                            <h2 id="favorite-tracks-title" class="h4 text-white mb-0">Favorite tracks</h2>
+                                        </div>
+                                        <span class="favorite-count">{{ favorites|length }} {{ favorites|length == 1 ? 'track' : 'tracks' }}</span>
+                                    </div>
+
+                                    {% if favorites is empty %}
+                                        <div class="favorite-empty">
+                                            <span class="favorite-empty__icon" aria-hidden="true">♡</span>
+                                            <h3 class="h5 text-white">Your library is ready</h3>
+                                            <p class="text-white-50 mb-3">Save the tracks you love from the home page or an artist profile.</p>
+                                            <a href="{{ path('app_home') }}#songs" class="btn btn-primary">Discover tracks</a>
+                                        </div>
+                                    {% else %}
+                                        <div class="favorite-list">
+                                            {% for favorite in favorites %}
+                                                {% set track = favorite.track %}
+                                                {% set effective_audio_name = track.effectiveAudioFileName ?? track.audioFileName %}
+                                                {% set effective_cover_name = track.effectiveCoverImageName ?? track.coverImageName %}
+                                                {% set artist_profile = track.artist.artistProfile %}
+                                                {% set artist_name = artist_profile ? artist_profile.artistName : (track.artist.firstName ~ ' ' ~ track.artist.lastName) %}
+                                                <article class="favorite-track">
+                                                    <div class="favorite-track__cover">
+                                                        {% if effective_cover_name %}
+                                                            <img src="{{ asset('uploads/tracks/covers/' ~ effective_cover_name) }}" alt="">
+                                                        {% else %}
+                                                            <span aria-hidden="true">♪</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="favorite-track__details">
+                                                        <h3>{{ track.title }}</h3>
+                                                        <p>{{ artist_name|trim }}</p>
+                                                    </div>
+                                                    {% if effective_audio_name %}
+                                                        <audio class="favorite-track__audio" controls preload="none" src="{{ asset('uploads/tracks/audio/' ~ effective_audio_name) }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-track-id="{{ track.id }}">
+                                                            Your browser does not support audio playback.
+                                                        </audio>
+                                                    {% else %}
+                                                        <span class="text-white-50 small">Audio unavailable</span>
+                                                    {% endif %}
+                                                    <form action="{{ path('app_favorite_toggle', {id: track.id}) }}" method="post">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('favorite_track_' ~ track.id) }}">
+                                                        <input type="hidden" name="return_to" value="{{ app.request.requestUri }}">
+                                                        <button type="submit" class="favorite-button is-favorite" aria-label="Remove {{ track.title }} from favorites" title="Remove from favorites">
+                                                            <span aria-hidden="true">♥</span>
+                                                        </button>
+                                                    </form>
+                                                </article>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </section>
+                </div>
+
+                <div class="col-12">
+                    <section class="auth-card" aria-labelledby="listening-history-title">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                                <div>
+                                    <p class="text-uppercase small text-secondary-light mb-2">Recently played</p>
+                                    <h2 id="listening-history-title" class="h4 text-white mb-0">Listening history</h2>
+                                </div>
+                                <span class="favorite-count">{{ listeningHistory|length }} {{ listeningHistory|length == 1 ? 'track' : 'tracks' }}</span>
+                            </div>
+
+                            {% if listeningHistory is empty %}
+                                <div class="favorite-empty">
+                                    <span class="favorite-empty__icon" aria-hidden="true">▶</span>
+                                    <h3 class="h5 text-white">No recent listening yet</h3>
+                                    <p class="text-white-50 mb-3">Play a track while signed in and it will appear here.</p>
+                                    <a href="{{ path('app_home') }}#songs" class="btn btn-primary">Listen to music</a>
+                                </div>
+                            {% else %}
+                                <div class="favorite-list">
+                                    {% for listen in listeningHistory %}
+                                        {% set track = listen.track %}
+                                        {% set effective_audio_name = track.effectiveAudioFileName ?? track.audioFileName %}
+                                        {% set effective_cover_name = track.effectiveCoverImageName ?? track.coverImageName %}
+                                        {% set artist_profile = track.artist.artistProfile %}
+                                        {% set artist_name = artist_profile ? artist_profile.artistName : (track.artist.firstName ~ ' ' ~ track.artist.lastName) %}
+                                        <article class="favorite-track">
+                                            <div class="favorite-track__cover">
+                                                {% if effective_cover_name %}
+                                                    <img src="{{ asset('uploads/tracks/covers/' ~ effective_cover_name) }}" alt="">
+                                                {% else %}
+                                                    <span aria-hidden="true">♪</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="favorite-track__details">
+                                                <h3>{{ track.title }}</h3>
+                                                <p>{{ artist_name|trim }} · {{ listen.createdAt|date('d/m/Y H:i') }}</p>
+                                            </div>
+                                            {% if effective_audio_name %}
+                                                <audio class="favorite-track__audio" controls preload="none" src="{{ asset('uploads/tracks/audio/' ~ effective_audio_name) }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-track-id="{{ track.id }}">
+                                                    Your browser does not support audio playback.
+                                                </audio>
+                                            {% else %}
+                                                <span class="text-white-50 small">Audio unavailable</span>
+                                            {% endif %}
+                                            <span class="history-replay-label">Recently played</span>
+                                        </article>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
             </div>
         </div>
     </main>

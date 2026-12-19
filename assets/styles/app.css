@@ -881,6 +881,155 @@ body {
     color: #ffffff;
 }
 
+.favorite-control {
+    display: inline-flex;
+    margin: 0;
+    position: relative;
+    z-index: 3;
+}
+
+.favorite-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.82);
+    color: var(--text-soft);
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+    line-height: 1;
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.favorite-button__icon {
+    display: block;
+    color: inherit;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.favorite-button:hover,
+.favorite-button:focus-visible {
+    color: #fff;
+    border-color: rgba(148, 163, 184, 0.45);
+    background: rgba(30, 41, 59, 0.92);
+    box-shadow: 0 8px 22px rgba(2, 6, 23, 0.38);
+    transform: translateY(-2px) scale(1.04);
+}
+
+.favorite-button.is-favorite {
+    color: #fff;
+    border-color: rgba(244, 114, 182, 0.65);
+    background: rgba(190, 24, 93, 0.55);
+}
+
+.playlist-panel .track-row .favorite-button {
+    color: var(--text-soft);
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.playlist-panel .track-row .favorite-button:hover,
+.playlist-panel .track-row .favorite-button:focus-visible {
+    color: #fff;
+    border-color: rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.5);
+    box-shadow: none;
+}
+
+.playlist-panel .track-row .favorite-button.is-favorite {
+    color: #f9a8d4;
+    background: transparent;
+    border-color: transparent;
+}
+
+.favorite-count {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgba(139, 92, 246, 0.32);
+    border-radius: 999px;
+    color: #ddd6fe;
+    background: rgba(139, 92, 246, 0.12);
+    font-size: 0.85rem;
+}
+
+.favorite-empty {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    border: 1px dashed rgba(148, 163, 184, 0.25);
+    border-radius: 1rem;
+}
+
+.favorite-empty__icon {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    color: #f472b6;
+    font-size: 2rem;
+}
+
+.favorite-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.favorite-track {
+    display: grid;
+    grid-template-columns: 64px minmax(140px, 0.8fr) minmax(220px, 1.2fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.85rem;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 1rem;
+    background: rgba(15, 23, 42, 0.52);
+}
+
+.favorite-track__cover {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.85rem;
+    background: linear-gradient(135deg, #8b5cf6, #2563eb);
+    color: #fff;
+    font-size: 1.4rem;
+}
+
+.favorite-track__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.favorite-track__details h3 {
+    margin: 0 0 0.2rem;
+    color: #fff;
+    font-size: 1rem;
+}
+
+.favorite-track__details p {
+    margin: 0;
+    color: rgba(226, 232, 240, 0.62);
+    font-size: 0.85rem;
+}
+
+.favorite-track__audio {
+    width: 100%;
+    height: 2.5rem;
+}
+
+.history-replay-label {
+    color: var(--text-soft);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
 .track-cover {
     width: 52px;
     height: 52px;
@@ -999,6 +1148,11 @@ body {
 
     .track-row .track-info {
         grid-column: 2 / 4;
+    }
+
+    .track-row > .favorite-control {
+        grid-column: 2;
+        justify-self: start;
     }
 
     .play-badge {
@@ -1672,6 +1826,7 @@ body {
 }
 
 .artist-album-card {
+    position: relative;
     width: 100%;
     min-width: 0;
     background: transparent;
@@ -1680,6 +1835,13 @@ body {
     padding: 0;
     overflow: hidden;
     transition: transform 0.2s ease;
+}
+
+.artist-album-card__favorite {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
 }
 
 .artist-album-card:hover {
@@ -2054,5 +2216,21 @@ body {
         max-width: 420px;
         min-width: 280px;
         min-height: 280px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .favorite-track {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+    }
+
+    .favorite-track__cover {
+        width: 56px;
+        height: 56px;
+    }
+
+    .favorite-track__audio {
+        grid-column: 1 / -1;
+        grid-row: 2;
     }
 }

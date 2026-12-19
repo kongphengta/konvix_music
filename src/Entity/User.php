@@ -69,11 +69,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'artist', targetEntity: Track::class, cascade: ['persist', 'remove'])]
     private Collection $tracks;
 
+    /**
+     * @var Collection<int, Favorite>
+     */
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Favorite::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $favorites;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->verificationCodes = new ArrayCollection();
         $this->tracks = new ArrayCollection();
+        $this->favorites = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -253,6 +260,48 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, Favorite>
+     */
+    public function getFavorites(): Collection
+    {
+        return $this->favorites;
+    }
+
+    public function addFavorite(Favorite $favorite): static
+    {
+        if (!$this->favorites->contains($favorite)) {
+            $this->favorites->add($favorite);
+            $favorite->setUser($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFavorite(Favorite $favorite): static
+    {
+        if ($this->favorites->removeElement($favorite) && $favorite->getUser() === $this) {
+            $favorite->setUser(null);
+        }
+
+        return $this;
+    }
+
+    public function isTrackFavorite(?int $trackId): bool
+    {
+        if ($trackId === null) {
+            return false;
+        }
+
+        foreach ($this->favorites as $favorite) {
+            if ($favorite->getTrack()?->getId() === $trackId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

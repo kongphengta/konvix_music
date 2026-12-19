@@ -22,7 +22,7 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
-                default_target_path: app_home
+                default_target_path: app_listener_dashboard
                 always_use_default_target_path: false
             logout:
                 path: app_logout
@@ -32,6 +32,7 @@ security:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/register, roles: PUBLIC_ACCESS }
         - { path: ^/verify, roles: PUBLIC_ACCESS }
+        - { path: ^/listener/, roles: ROLE_LISTENER }
         - { path: ^/artist/(?!profile$|dashboard$|tracks$|tracks/new$).+, roles: PUBLIC_ACCESS }
         - { path: ^/artist/, roles: ROLE_ARTIST }
         - { path: ^/, roles: PUBLIC_ACCESS }

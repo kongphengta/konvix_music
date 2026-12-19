@@ -37,34 +37,6 @@
             </div>
         </section>
 
-        <section id="releases" class="container-fluid px-4 px-lg-5 pb-5">
-            <div class="row g-4">
-                <div class="col-12 col-lg-4">
-                    <article class="media-card">
-                        <div class="media-label">Playlist</div>
-                        <h3>Night Drive</h3>
-                        <p>Electronic ambience and deep textures for slow evenings and luminous drives.</p>
-                    </article>
-                </div>
-
-                <div class="col-12 col-lg-4">
-                    <article class="media-card primary">
-                        <div class="media-label">Featured</div>
-                        <h3>Konvix Select</h3>
-                        <p>A digital, modern selection designed for artists and listeners who love the sound that leaves a mark.</p>
-                    </article>
-                </div>
-
-                <div class="col-12 col-lg-4">
-                    <article class="media-card">
-                        <div class="media-label">New</div>
-                        <h3>French Hits</h3>
-                        <p>Tracks that blend urban culture, vocals, and club textures.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
         <section id="songs" class="music-showcase container-fluid px-4 px-lg-5">
             <div class="section-heading">
                 <div>
@@ -78,13 +50,14 @@
                     {% for track in tracks %}
                         {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
                         {% set coverUrl = track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' %}
-                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}">
+                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-id="{{ track.id }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}">
                             <div class="track-cover">{{ loop.index <= 9 ? '0' ~ loop.index : loop.index }}</div>
                             <div class="track-info">
                                 <span class="track-title">{{ track.title }}</span>
                                 <span class="track-meta">{{ track.artistName }} • {{ track.createdAt|date('d/m/Y') }}</span>
                             </div>
                             <span class="play-badge">{{ track.artistLocation ?: 'MARSEILLE-FRANCE' }}</span>
+                            {% include '_partials/favorite_button.html.twig' with {track: track} only %}
                             <button class="track-duration-btn" type="button" aria-label="Play {{ track.title }}">
                                 <span class="track-duration-text">{{ audioUrl ? 'Listening' : 'Ready' }}</span>
                                 <span class="track-duration-icon" aria-hidden="true">▶</span>
@@ -143,7 +116,7 @@
                         <div class="col-12 col-lg-3 d-flex justify-content-lg-end">
                             <div class="player-volume">
                                 <span class="text-white-50">🔊</span>
-                                <input class="form-range" type="range" min="0" max="100" value="72" aria-label="Volume" id="volume-control" />
+                                <input class="form-range" type="range" min="0" max="100" value="100" aria-label="Volume" aria-valuetext="100%" id="volume-control" />
                             </div>
                         </div>
                     </div>

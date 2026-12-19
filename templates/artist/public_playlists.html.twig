@@ -76,7 +76,7 @@
 
                                 <div class="player-volume">
                                     <span class="text-white-50">🔊</span>
-                                    <input class="form-range" type="range" min="0" max="100" value="72" aria-label="Volume" id="volume-control" />
+                                    <input class="form-range" type="range" min="0" max="100" value="100" aria-label="Volume" aria-valuetext="100%" id="volume-control" />
                                 </div>
                             </div>
                         </div>
@@ -89,12 +89,17 @@
                                 {% set cover = effectiveCoverName is not empty ? asset('uploads/tracks/covers/' ~ effectiveCoverName) : '' %}
                                 {% set playlistLabel = track.playlist ?: 'Featured' %}
                                 <article class="artist-album-card"
+                                         data-track-id="{{ track.id }}"
+                                         data-listen-url="{{ path('app_track_listen', {id: track.id}) }}"
                                          data-track-title="{{ track.title }}"
                                          data-track-artist="{{ profile.artistName }}"
                                          data-track-url="{{ audioUrl }}"
                                          data-track-cover="{{ cover }}"
                                          data-track-listeners="{{ track.getListenCountLabel() }}"
                                 >
+                                    <div class="artist-album-card__favorite">
+                                        {% include '_partials/favorite_button.html.twig' with {track: track} only %}
+                                    </div>
                                     {% if cover %}
                                         <img src="{{ cover }}" alt="{{ track.title }}" class="artist-album-card__cover">
                                     {% else %}
