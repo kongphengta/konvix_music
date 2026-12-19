@@ -55,9 +55,9 @@ final class AuthController extends AbstractController
         $emailMessage = (new Email())
             ->from($_ENV['MAILER_FROM'] ?? 'no-reply@localhost')
             ->to($user->getEmail())
-            ->subject('Votre code de vérification Konvix Music')
+            ->subject('Your Konvix Music verification code')
             ->html(sprintf(
-                '<p>Bonjour %s,</p><p>Voici votre code de vérification : <strong>%s</strong></p><p>Ce code expire dans 15 minutes.</p>',
+                '<p>Hello %s,</p><p>Here is your verification code: <strong>%s</strong></p><p>This code expires in 15 minutes.</p>',
                 htmlspecialchars($user->getFirstName()),
                 htmlspecialchars($verificationCode)
             ));
@@ -219,28 +219,28 @@ final class AuthController extends AbstractController
             $confirmPassword = (string) $request->request->get('confirmPassword', '');
 
             if ('' === $formData['firstName']) {
-                $errors[] = 'Le prénom est obligatoire.';
+                $errors[] = 'First name is required.';
             }
 
             if ('' === $formData['lastName']) {
-                $errors[] = 'Le nom est obligatoire.';
+                $errors[] = 'Last name is required.';
             }
 
             if ('' === $formData['email'] || false === filter_var($formData['email'], FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'Une adresse email valide est requise.';
+                $errors[] = 'A valid email address is required.';
             }
 
             if (strlen($password) < 8) {
-                $errors[] = 'Le mot de passe doit contenir au moins 8 caractères.';
+                $errors[] = 'The password must contain at least 8 characters.';
             }
 
             if ($password !== $confirmPassword) {
-                $errors[] = 'Les deux mots de passe ne correspondent pas.';
+                $errors[] = 'The passwords do not match.';
             }
 
             $existingUserByEmail = '' !== $formData['email'] ? $entityManager->getRepository(User::class)->findOneBy(['email' => $formData['email']]) : null;
             if ($existingUserByEmail && $existingUserByEmail->isVerified()) {
-                $errors[] = 'Cette adresse email est déjà utilisée.';
+                $errors[] = 'This email address is already in use.';
             }
 
             if ([] === $errors) {
@@ -267,9 +267,9 @@ final class AuthController extends AbstractController
                 $entityManager->flush();
 
                 if ($verificationData['sent']) {
-                    $this->addFlash('success', 'Votre compte auditeur a bien été créé. Un code de vérification a été envoyé par email.');
+                    $this->addFlash('success', 'Your listener account has been created. A verification code has been sent by email.');
                 } else {
-                    $this->addFlash('warning', 'Votre compte auditeur a bien été créé, mais l’envoi par email a échoué. Merci de vérifier votre adresse email ou de demander un nouveau code.');
+                    $this->addFlash('warning', 'Your listener account has been created, but the email could not be sent. Check your email address or request a new code.');
                 }
 
                 return $this->redirectToRoute('app_verify', ['email' => $user->getEmail()], Response::HTTP_SEE_OTHER);
@@ -288,7 +288,7 @@ final class AuthController extends AbstractController
         $email = trim((string) $request->request->get('email', ''));
 
         if ('' === $email || false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->addFlash('error', 'Une adresse email valide est requise.');
+            $this->addFlash('error', 'A valid email address is required.');
 
             return $this->redirectToRoute('app_verify', ['email' => $email], Response::HTTP_SEE_OTHER);
         }
@@ -296,7 +296,7 @@ final class AuthController extends AbstractController
         $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
 
         if (!$user) {
-            $this->addFlash('error', 'Aucun compte ne correspond à cette adresse email.');
+            $this->addFlash('error', 'No account matches this email address.');
 
             return $this->redirectToRoute('app_verify', [], Response::HTTP_SEE_OTHER);
         }
@@ -312,9 +312,9 @@ final class AuthController extends AbstractController
         $entityManager->flush();
 
         if ($verificationData['sent']) {
-            $this->addFlash('success', 'Un nouveau code a été envoyé par email.');
+            $this->addFlash('success', 'A new code has been sent by email.');
         } else {
-            $this->addFlash('warning', 'L’envoi par email a échoué. Merci de vérifier votre adresse email ou de réessayer plus tard.');
+            $this->addFlash('warning', 'The email could not be sent. Check your email address or try again later.');
         }
 
         return $this->redirectToRoute('app_verify', ['email' => $email], Response::HTTP_SEE_OTHER);
@@ -332,18 +332,18 @@ final class AuthController extends AbstractController
             $submittedCode = trim((string) $request->request->get('code', ''));
 
             if ('' === $email || false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'Une adresse email valide est requise.';
+                $errors[] = 'A valid email address is required.';
             }
 
             if ('' === $submittedCode) {
-                $errors[] = 'Le code de vérification est requis.';
+                $errors[] = 'The verification code is required.';
             }
 
             if ([] === $errors) {
                 $user = $entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
 
                 if (!$user) {
-                    $errors[] = 'Aucun compte ne correspond à cette adresse email.';
+                    $errors[] = 'No account matches this email address.';
                 } else {
                     $verificationCodes = $entityManager->getRepository(UserVerification::class)->findBy(
                         ['user' => $user],
@@ -365,7 +365,7 @@ final class AuthController extends AbstractController
                     }
 
                     if (null === $matchedVerification) {
-                        $errors[] = 'Le code est invalide ou expiré.';
+                        $errors[] = 'The code is invalid or expired.';
                     } else {
                         $user->setIsVerified(true);
                         $user->setUpdatedAt(new \DateTimeImmutable());
@@ -381,8 +381,8 @@ final class AuthController extends AbstractController
                         $session->save();
 
                         $this->addFlash('success', $user->getRoles() === ['ROLE_LISTENER']
-                            ? 'Votre compte auditeur a été vérifié avec succès.'
-                            : 'Votre compte artiste a été vérifié avec succès.');
+                            ? 'Your listener account has been verified successfully.'
+                            : 'Your artist account has been verified successfully.');
 
                         if (in_array('ROLE_LISTENER', $user->getRoles(), true)) {
                             return $this->redirectToRoute('app_listener_dashboard', [], Response::HTTP_SEE_OTHER);
