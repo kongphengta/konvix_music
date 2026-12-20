@@ -39,6 +39,7 @@ final class HomeControllerTest extends TestCase
         $track = new Track();
         $track->setArtist($user);
         $track->setTitle('Midnight Echo');
+        $track->setDescription('Une balade nocturne.');
         $track->setAudioFileName('midnight-echo.mp3');
 
         $repository = $this->createMock(EntityRepository::class);
@@ -61,12 +62,13 @@ final class HomeControllerTest extends TestCase
                     'tracks' => [[
                         'id' => null,
                         'title' => 'Midnight Echo',
+                        'description' => 'Une balade nocturne.',
                         'audioFileName' => 'midnight-echo.mp3',
                         'coverFileName' => null,
                         'artistName' => 'Luna Wave',
                         'artistLocation' => '',
                         'createdAt' => $track->getCreatedAt(),
-                        'listenCount' => '15.5K Écoutes',
+                        'listenCount' => '0 Écoutes',
                     ]],
                 ]
             )
@@ -126,12 +128,13 @@ final class HomeControllerTest extends TestCase
                 ['tracks' => [[
                     'id' => null,
                     'title' => 'Sunset Drive',
+                    'description' => null,
                     'audioFileName' => 'sunset-drive.mp3',
                     'coverFileName' => null,
                     'artistName' => 'Ava Bloom',
                     'artistLocation' => '',
                     'createdAt' => $validTrack->getCreatedAt(),
-                    'listenCount' => '15.5K Écoutes',
+                    'listenCount' => '0 Écoutes',
                 ]]]
             )
             ->willReturn('<html><body>ok</body></html>');

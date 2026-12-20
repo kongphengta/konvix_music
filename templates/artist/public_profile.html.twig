@@ -76,6 +76,7 @@
                                                 data-listen-url="{{ path('app_track_listen', {id: track.id}) }}"
                                                 data-track-title="{{ track.title }}"
                                                 data-track-artist="{{ profile.artistName }}"
+                                                data-track-description="{{ track.description }}"
                                                 data-track-url="{{ audioUrl is not null ? audioUrl : '' }}"
                                                 data-track-cover="{{ effectiveCoverName is not empty ? asset('uploads/tracks/covers/' ~ effectiveCoverName) : '' }}"
                                                 data-track-listeners="{{ track.getListenCountLabel() }}"
@@ -122,6 +123,7 @@
                                     <div class="player-meta">
                                         <div class="fw-semibold text-white" id="player-title">No track</div>
                                         <div class="text-white-50 small" id="player-artist">Choose a track</div>
+                                        <div class="player-description" id="player-description" hidden></div>
                                         <span class="player-listeners" id="player-listeners">0K listens</span>
                                     </div>
 
@@ -166,6 +168,7 @@
                                              data-listen-url="{{ track ? path('app_track_listen', {id: track.id}) : '' }}"
                                              data-track-title="{{ track ? track.title : 'New playlist' }}"
                                              data-track-artist="{{ profile.artistName }}"
+                                             data-track-description="{{ track ? track.description : '' }}"
                                              data-track-url="{{ albumAudioName ? asset('uploads/tracks/audio/' ~ albumAudioName) : '' }}"
                                              data-track-cover="{{ albumCoverName ? asset('uploads/tracks/covers/' ~ albumCoverName) : '' }}"
                                              data-track-listeners="{{ track ? track.getListenCountLabel() : '0K listens' }}"

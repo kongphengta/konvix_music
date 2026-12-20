@@ -1378,6 +1378,13 @@ body {
     text-overflow: ellipsis;
 }
 
+.player-description {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .player-listeners {
     display: inline-flex;
     align-items: center;
@@ -1700,6 +1707,25 @@ body {
 
 .artist-tracks-table__title-cell {
     font-weight: 600;
+}
+
+.artist-tracks-table__artist-inline,
+.artist-tracks-table__artist-actions {
+    display: flex;
+    align-items: center;
+}
+
+.artist-tracks-table__artist-inline {
+    gap: 2rem;
+}
+
+.artist-tracks-table__artist-actions {
+    flex-shrink: 0;
+    gap: 0.3rem;
+}
+
+.artist-tracks-table__artist-name {
+    overflow-wrap: anywhere;
 }
 
 .artist-track-cell {

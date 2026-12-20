@@ -3,8 +3,11 @@
 namespace App\Tests\Controller;
 
 use App\Controller\AuthController;
+use App\Entity\Favorite;
+use App\Entity\TrackListen;
 use App\Entity\User;
 use App\Entity\UserVerification;
+use App\Repository\TrackListenRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
@@ -22,6 +25,116 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class AuthControllerTest extends TestCase
 {
+    public function testBecomeArtistGetOnlyShowsConfirmation(): void
+    {
+        $user = new User();
+        $user->setFirstName('Jean');
+        $user->setLastName('Dupont');
+        $user->setUsername('jean.dupont.listener');
+        $user->setEmail('auditeur@example.com');
+        $user->setPassword('hashed-password');
+        $user->setRoles(['ROLE_LISTENER']);
+        $user->setIsVerified(true);
+
+        $tokenStorage = $this->createStub(TokenStorageInterface::class);
+        $tokenStorage->method('getToken')->willReturn(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->expects($this->once())
+            ->method('render')
+            ->with('listener/become_artist.html.twig', [])
+            ->willReturn('<html>confirmation</html>');
+
+        $container = $this->createStub(ContainerInterface::class);
+        $container->method('has')->willReturnMap([
+            ['security.token_storage', true],
+            ['twig', true],
+        ]);
+        $container->method('get')->willReturnMap([
+            ['security.token_storage', $tokenStorage],
+            ['twig', $twig],
+        ]);
+
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->never())->method('flush');
+
+        $controller = new AuthController();
+        $controller->setContainer($container);
+
+        $response = $controller->becomeArtist(new Request(), $entityManager);
+
+        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+        $this->assertContains('ROLE_LISTENER', $user->getRoles());
+        $this->assertNotContains('ROLE_ARTIST', $user->getRoles());
+    }
+
+    public function testListenerDashboardIncludesRecentListeningHistory(): void
+    {
+        $user = new User();
+        $user->setFirstName('Jean');
+        $user->setLastName('Dupont');
+        $user->setUsername('jean.dupont.listener');
+        $user->setEmail('auditeur@example.com');
+        $user->setPassword('hashed-password');
+        $user->setRoles(['ROLE_LISTENER']);
+        $user->setIsVerified(true);
+
+        $listen = (new TrackListen())
+            ->setListener($user)
+            ->setSessionHash(str_repeat('a', 64));
+
+        $favoriteRepository = $this->createMock(EntityRepository::class);
+        $favoriteRepository->expects($this->once())
+            ->method('findBy')
+            ->with(['user' => $user], ['createdAt' => 'DESC'])
+            ->willReturn([]);
+
+        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager->expects($this->once())
+            ->method('getRepository')
+            ->with(Favorite::class)
+            ->willReturn($favoriteRepository);
+
+        $trackListenRepository = $this->createMock(TrackListenRepository::class);
+        $trackListenRepository->expects($this->once())
+            ->method('findRecentForListener')
+            ->with($user)
+            ->willReturn([$listen]);
+
+        $tokenStorage = $this->createStub(TokenStorageInterface::class);
+        $tokenStorage->method('getToken')->willReturn(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+
+        $twig = $this->createMock(\Twig\Environment::class);
+        $twig->expects($this->once())
+            ->method('render')
+            ->with(
+                'listener/dashboard.html.twig',
+                $this->callback(static fn (array $context) => $context['listeningHistory'] === [$listen])
+            )
+            ->willReturn('<html>dashboard</html>');
+
+        $container = $this->createStub(ContainerInterface::class);
+        $container->method('has')->willReturnMap([
+            ['security.token_storage', true],
+            ['twig', true],
+        ]);
+        $container->method('get')->willReturnMap([
+            ['security.token_storage', $tokenStorage],
+            ['twig', $twig],
+        ]);
+
+        $controller = new AuthController();
+        $controller->setContainer($container);
+
+        $response = $controller->listenerDashboard(new Request(), $entityManager, $trackListenRepository);
+
+        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+    }
+
     public function testRegisterListenerCreatesVerificationAndRedirectsToVerificationPage(): void
     {
         $repository = $this->createMock(EntityRepository::class);
@@ -35,9 +148,16 @@ final class AuthControllerTest extends TestCase
         $entityManager->method('getRepository')
             ->with(User::class)
             ->willReturn($repository);
+        $createdListener = null;
         $entityManager->expects($this->exactly(2))
             ->method('persist')
-            ->with($this->callback(static fn ($value) => $value instanceof User || $value instanceof UserVerification));
+            ->with($this->callback(static function ($value) use (&$createdListener) {
+                if ($value instanceof User) {
+                    $createdListener = $value;
+                }
+
+                return $value instanceof User || $value instanceof UserVerification;
+            }));
         $entityManager->expects($this->once())
             ->method('flush');
 
@@ -85,6 +205,9 @@ final class AuthControllerTest extends TestCase
 
         $this->assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
         $this->assertStringContainsString('/verify?email=auditeur%40example.com', $response->headers->get('Location'));
+        $this->assertInstanceOf(User::class, $createdListener);
+        $this->assertContains('ROLE_LISTENER', $createdListener->getRoles());
+        $this->assertNotContains('ROLE_ARTIST', $createdListener->getRoles());
     }
 
     public function testVerifyRedirectsListenerToHomeAfterSuccessfulValidation(): void

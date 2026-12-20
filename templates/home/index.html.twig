@@ -50,7 +50,7 @@
                     {% for track in tracks %}
                         {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
                         {% set coverUrl = track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' %}
-                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-id="{{ track.id }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}">
+                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-id="{{ track.id }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-description="{{ track.description }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}">
                             <div class="track-cover">{{ loop.index <= 9 ? '0' ~ loop.index : loop.index }}</div>
                             <div class="track-info">
                                 <span class="track-title">{{ track.title }}</span>
@@ -92,6 +92,7 @@
                                 <div class="player-meta">
                                     <div class="fw-semibold text-white" id="player-title">No track</div>
                                     <div class="text-white-50 small" id="player-artist">Choose a track</div>
+                                    <div class="player-description" id="player-description" hidden></div>
                                     <span class="player-listeners" id="player-listeners">0K listens</span>
                                 </div>
 

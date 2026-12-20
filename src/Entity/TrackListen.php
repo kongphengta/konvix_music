@@ -6,7 +6,6 @@ use App\Repository\TrackListenRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TrackListenRepository::class)]
-#[ORM\UniqueConstraint(name: 'UNIQ_TRACK_LISTEN_SESSION_DAY', fields: ['track', 'sessionHash', 'listenedOn'])]
 class TrackListen
 {
     #[ORM\Id]

@@ -20,6 +20,86 @@ const activateAudio = (audio) => {
     activeAudio = audio;
 };
 
+const recordCompletedListen = async (listenUrl) => {
+    const csrfToken = document.querySelector('meta[name="track-listen-csrf-token"]')?.content;
+    if (!csrfToken) {
+        console.error('Impossible de comptabiliser l’écoute : jeton CSRF manquant.');
+        return null;
+    }
+
+    try {
+        const response = await fetch(listenUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-Token': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            credentials: 'same-origin',
+            keepalive: true,
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erreur HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (!Number.isInteger(result?.listenCount) || typeof result.label !== 'string') {
+            throw new Error('Réponse de comptabilisation invalide.');
+        }
+
+        return result;
+    } catch (error) {
+        console.error('Impossible de comptabiliser l’écoute terminée.', error);
+        return null;
+    }
+};
+
+const trackFullPlayback = (audio, onCompleted) => {
+    let lastPosition = 0;
+    let started = false;
+    let eligible = true;
+
+    audio.addEventListener('loadstart', () => {
+        lastPosition = 0;
+        started = false;
+        eligible = true;
+    });
+
+    audio.addEventListener('play', () => {
+        if (!started) {
+            started = audio.currentTime === 0;
+        }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+        if (!audio.seeking) {
+            lastPosition = audio.currentTime;
+        }
+    });
+
+    audio.addEventListener('seeking', () => {
+        if (audio.currentTime === 0) {
+            eligible = true;
+            started = !audio.paused;
+        } else if (audio.currentTime > lastPosition) {
+            eligible = false;
+        }
+    });
+
+    audio.addEventListener('seeked', () => {
+        lastPosition = audio.currentTime;
+    });
+
+    audio.addEventListener('ended', () => {
+        if (started && eligible && Number.isFinite(audio.duration) && audio.duration > 0 && audio.currentTime >= audio.duration) {
+            onCompleted();
+        }
+        lastPosition = 0;
+        started = false;
+        eligible = true;
+    });
+};
+
 const initHeaderDropdowns = () => {
     document.querySelectorAll('.artist-menu-dropdown, .user-dropdown').forEach((dropdown) => {
         const trigger = dropdown.querySelector('[data-artist-dropdown-target="trigger"], [data-user-dropdown-target="trigger"]');
@@ -62,6 +142,7 @@ const initHomePlayer = () => {
 
     const titleEl = document.getElementById('player-title');
     const artistEl = document.getElementById('player-artist');
+    const descriptionEl = document.getElementById('player-description');
     const listenersEl = document.getElementById('player-listeners');
     const playToggle = document.getElementById('play-toggle');
     const prevTrackButton = document.getElementById('prev-track');
@@ -103,7 +184,7 @@ const initHomePlayer = () => {
 
     let currentIndex = 0;
     let isDraggingProgress = false;
-    const recordedTrackIds = new Set();
+    const latestListenCounts = new Map();
 
     const getVolumeLevel = () => Math.max(0, Math.min(1, Number(volumeControl.value) / 100));
 
@@ -161,6 +242,7 @@ const initHomePlayer = () => {
         listenUrl: row.dataset.listenUrl || '',
         title: row.dataset.trackTitle || 'Morceau',
         artist: row.dataset.trackArtist || 'Artiste',
+        description: row.dataset.trackDescription || '',
         url: row.dataset.trackUrl || '',
         cover: row.dataset.trackCover || '',
         listeners: row.dataset.trackListeners || '0K Écoutes',
@@ -216,50 +298,35 @@ const initHomePlayer = () => {
 
     const recordTrackListen = async (row) => {
         const { id, listenUrl } = resolveTrackFromRow(row);
-        if (!id || !listenUrl || recordedTrackIds.has(id)) {
+        if (!id || !listenUrl) {
             return;
         }
 
-        const csrfToken = document.querySelector('meta[name="track-listen-csrf-token"]')?.content;
-        if (!csrfToken) {
+        const result = await recordCompletedListen(listenUrl);
+        if (!result || result.listenCount < (latestListenCounts.get(id) ?? 0)) {
             return;
         }
 
-        recordedTrackIds.add(id);
-
-        try {
-            const response = await fetch(listenUrl, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-Token': csrfToken,
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-                credentials: 'same-origin',
-                keepalive: true,
-            });
-
-            if (!response.ok) {
-                recordedTrackIds.delete(id);
-                return;
+        latestListenCounts.set(id, result.listenCount);
+        rows.forEach((trackRow) => {
+            if (trackRow.dataset.trackId === id) {
+                trackRow.dataset.trackListeners = result.label;
             }
-
-            const result = await response.json();
-            if (!result?.label) {
-                return;
-            }
-
-            row.dataset.trackListeners = result.label;
-            if (row === rows[currentIndex]) {
-                listenersEl.textContent = result.label;
-            }
-        } catch {
-            recordedTrackIds.delete(id);
+        });
+        if (rows[currentIndex]?.dataset.trackId === id) {
+            listenersEl.textContent = result.label;
         }
     };
+
+    trackFullPlayback(audio, () => recordTrackListen(rows[currentIndex]));
 
     const setPlayerFallback = (label = 'Aucun morceau', artist = 'Choisissez une piste') => {
         titleEl.textContent = label;
         artistEl.textContent = artist;
+        if (descriptionEl) {
+            descriptionEl.textContent = '';
+            descriptionEl.hidden = true;
+        }
         listenersEl.textContent = '0K Écoutes';
         playerArt.textContent = '♪';
         playerArt.style.background = 'linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(96, 165, 250, 0.85))';
@@ -305,14 +372,19 @@ const initHomePlayer = () => {
             return;
         }
 
+        const previousTrackId = rows[currentIndex]?.dataset.trackId;
         currentIndex = index;
         updateActiveRow();
 
-        const { title, artist, url, cover, listeners } = resolveTrackFromRow(row);
+        const { title, artist, description, url, cover, listeners } = resolveTrackFromRow(row);
         const { value, unit } = parseListenValue(listeners);
 
         titleEl.textContent = title;
         artistEl.textContent = artist;
+        if (descriptionEl) {
+            descriptionEl.textContent = description;
+            descriptionEl.hidden = !description.trim();
+        }
         listenersEl.textContent = formatListenValue(value, unit);
         setCoverArt(cover);
 
@@ -323,7 +395,7 @@ const initHomePlayer = () => {
 
         const absoluteUrl = new URL(url, window.location.origin).toString();
 
-        if (audio.src !== absoluteUrl) {
+        if (audio.src !== absoluteUrl || previousTrackId !== row.dataset.trackId) {
             audio.pause();
             audio.src = absoluteUrl;
             audio.load();
@@ -459,7 +531,6 @@ const initHomePlayer = () => {
         }
         playToggle.textContent = '❚❚';
         playToggle.setAttribute('aria-label', 'Pause');
-        recordTrackListen(rows[currentIndex]);
     });
 
     audio.addEventListener('pause', () => {
@@ -504,38 +575,11 @@ const initStandaloneListenTracking = () => {
         }
 
         audio.dataset.listenTrackingBound = 'true';
-        audio.addEventListener('play', async () => {
+        audio.addEventListener('play', () => {
             activateAudio(audio);
-
-            if (audio.dataset.listenRecorded === 'true') {
-                return;
-            }
-
-            const csrfToken = document.querySelector('meta[name="track-listen-csrf-token"]')?.content;
-            if (!csrfToken) {
-                return;
-            }
-
-            audio.dataset.listenRecorded = 'true';
-
-            try {
-                const response = await fetch(audio.dataset.listenUrl, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-Token': csrfToken,
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    credentials: 'same-origin',
-                    keepalive: true,
-                });
-
-                if (!response.ok) {
-                    delete audio.dataset.listenRecorded;
-                }
-            } catch {
-                delete audio.dataset.listenRecorded;
-            }
         });
+
+        trackFullPlayback(audio, () => recordCompletedListen(audio.dataset.listenUrl));
     });
 };
 

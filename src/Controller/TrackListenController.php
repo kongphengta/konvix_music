@@ -5,8 +5,6 @@ namespace App\Controller;
 use App\Entity\Track;
 use App\Entity\TrackListen;
 use App\Entity\User;
-use App\Repository\TrackListenRepository;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,7 +19,6 @@ final class TrackListenController extends AbstractController
         Track $track,
         Request $request,
         EntityManagerInterface $entityManager,
-        TrackListenRepository $trackListenRepository,
     ): JsonResponse {
         if (!$this->isCsrfTokenValid('record_track_listen', (string) $request->headers->get('X-CSRF-Token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
@@ -29,19 +26,6 @@ final class TrackListenController extends AbstractController
 
         $session = $request->getSession();
         $sessionHash = hash('sha256', $session->getId());
-        $today = new \DateTimeImmutable('today');
-
-        if ($trackListenRepository->findOneBy([
-            'track' => $track,
-            'sessionHash' => $sessionHash,
-            'listenedOn' => $today,
-        ])) {
-            return $this->json([
-                'recorded' => false,
-                'listenCount' => $track->getListenCount(),
-                'label' => $track->getListenCountLabel(),
-            ]);
-        }
 
         $listen = (new TrackListen())
             ->setTrack($track)
@@ -52,20 +36,13 @@ final class TrackListenController extends AbstractController
             $listen->setListener($listener);
         }
 
-        $track->incrementListenCount();
-        $entityManager->persist($listen);
-
-        try {
-            $entityManager->flush();
-        } catch (UniqueConstraintViolationException) {
-            $track->decrementListenCount();
-
-            return $this->json([
-                'recorded' => false,
-                'listenCount' => $track->getListenCount(),
-                'label' => $track->getListenCountLabel(),
-            ]);
-        }
+        $entityManager->wrapInTransaction(static function (EntityManagerInterface $entityManager) use ($track, $listen): void {
+            $entityManager->persist($listen);
+            $entityManager->createQuery('UPDATE App\Entity\Track t SET t.listenCount = t.listenCount + 1 WHERE t = :track')
+                ->setParameter('track', $track)
+                ->execute();
+            $entityManager->refresh($track);
+        });
 
         return $this->json([
             'recorded' => true,

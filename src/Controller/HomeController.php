@@ -36,6 +36,7 @@ final class HomeController extends AbstractController
             $normalizedTracks[] = [
                 'id' => $track->getId(),
                 'title' => $track->getTitle(),
+                'description' => $track->getDescription(),
                 'audioFileName' => $audioFileName,
                 'coverFileName' => $track->getEffectiveCoverImageName() ?? $track->getCoverImageName(),
                 'artistName' => $this->resolveArtistName($artist, $artistProfile),
