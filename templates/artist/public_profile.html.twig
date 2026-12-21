@@ -113,42 +113,7 @@
                         </section>
 
                         <div class="player-bar artist-profile-player">
-                            <div class="player-panel">
-                                <audio id="artist-public-audio" preload="auto" crossorigin="anonymous"></audio>
-                                <div class="player-cover-box">
-                                    <div class="player-art" id="player-art">♪</div>
-                                </div>
-
-                                <div class="player-info-block">
-                                    <div class="player-meta">
-                                        <div class="fw-semibold text-white" id="player-title">No track</div>
-                                        <div class="text-white-50 small" id="player-artist">Choose a track</div>
-                                        <div class="player-description" id="player-description" hidden></div>
-                                        <span class="player-listeners" id="player-listeners">0K listens</span>
-                                    </div>
-
-                                    <div class="player-main">
-                                        <div class="player-controls">
-                                            <button class="control-btn" type="button" id="prev-track" aria-label="Previous">⏮</button>
-                                            <button class="control-btn primary" type="button" id="play-toggle" aria-label="Play">▶</button>
-                                            <button class="control-btn" type="button" id="next-track" aria-label="Next">⏭</button>
-                                        </div>
-
-                                        <div class="player-progress">
-                                            <span class="player-time" id="current-time">0:00</span>
-                                            <div class="progress" aria-label="Playback progress">
-                                                <div class="progress-bar" role="progressbar" id="progress-bar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                                            </div>
-                                            <span class="player-time" id="duration-time">0:00</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="player-volume">
-                                    <span class="text-white-50">🔊</span>
-                                    <input class="form-range" type="range" min="0" max="100" value="100" aria-label="Volume" aria-valuetext="100%" id="volume-control" />
-                                </div>
-                            </div>
+                            {% include '_partials/player.html.twig' with {artistAudio: true} only %}
                         </div>
 
                         <section class="artist-albums-panel" id="artist-playlists" data-player-playlist>

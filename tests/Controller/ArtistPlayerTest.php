@@ -53,6 +53,10 @@ final class ArtistPlayerTest extends WebTestCase
         self::assertSame('', $crawler->filter('.artist-track-row')->eq(1)->attr('data-track-description'));
         self::assertSame('Une "description" & <texte>', $crawler->filter('.artist-album-card')->eq(0)->attr('data-track-description'));
         self::assertCount(1, $crawler->filter('#player-artist + #player-description[hidden] + #player-listeners'));
+        self::assertCount(1, $crawler->filter('.artist-profile-player .showcase-player-panel > .row > .col-lg-3 #player-art'));
+        self::assertCount(1, $crawler->filter('.artist-profile-player .showcase-player-panel > .row > .col-lg-6 #play-toggle'));
+        self::assertCount(1, $crawler->filter('.artist-profile-player .showcase-player-panel > .row > .col-lg-3 #volume-control'));
+        self::assertCount(1, $crawler->filter('.artist-profile-player audio#artist-public-audio'));
         self::assertCount(2, $crawler->filter('.artist-tracks-table__artist-inline > .artist-tracks-table__artist-actions + .artist-tracks-table__artist-name'));
     }
 }

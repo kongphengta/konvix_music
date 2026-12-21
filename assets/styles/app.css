@@ -1200,18 +1200,18 @@ body {
         min-width: 120px;
     }
 
-    .home-player-panel .player-cover-box {
+    .showcase-player-panel .player-cover-box {
         justify-content: center;
         min-height: 160px;
     }
 
-    .home-player-panel .player-art {
+    .showcase-player-panel .player-art {
         width: min(100%, 280px);
         max-width: 280px;
         min-width: 0;
     }
 
-    .home-player-panel .player-meta .fw-semibold {
+    .showcase-player-panel .player-meta .fw-semibold {
         font-size: clamp(1.8rem, 6vw, 2.5rem);
         white-space: normal;
     }
@@ -1296,18 +1296,18 @@ body {
     margin-top: 1.5rem;
 }
 
-.home-player-panel {
+.showcase-player-panel {
     min-height: 220px;
 }
 
-.home-player-panel > .row {
+.showcase-player-panel > .row {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
 }
 
-.home-player-panel .player-cover-box {
+.showcase-player-panel .player-cover-box {
     min-height: 160px;
     width: 100%;
     display: flex;
@@ -1315,7 +1315,7 @@ body {
     align-items: center;
 }
 
-.home-player-panel .player-art {
+.showcase-player-panel .player-art {
     width: min(100%, 420px);
     max-width: 420px;
     min-width: 0;
@@ -1335,7 +1335,7 @@ body {
 }
 
 @media (min-width: 992px) {
-    .home-player-panel .player-info-block {
+    .showcase-player-panel .player-info-block {
         padding-left: 2rem;
     }
 }
@@ -1786,72 +1786,6 @@ body {
     margin-top: 1.5rem;
 }
 
-.artist-profile-player .player-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    width: 100%;
-    min-height: auto;
-    padding: 1rem;
-    border-radius: 1.4rem;
-}
-
-.artist-profile-player .player-cover-box,
-.artist-profile-player .player-info-block,
-.artist-profile-player .player-main,
-.artist-profile-player .player-volume {
-    width: 100%;
-}
-
-.artist-profile-player .player-cover-box {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-.artist-profile-player .player-art {
-    width: min(100%, 420px);
-    max-width: 420px;
-    min-width: 280px;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    min-height: 280px;
-    border-radius: 1.2rem;
-    overflow: hidden;
-    object-fit: cover;
-    background-size: cover;
-    background-position: center;
-}
-
-.artist-profile-player .player-meta {
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-}
-
-.artist-profile-player .player-meta .fw-semibold {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-    max-width: 100%;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    word-break: break-word;
-    font-size: clamp(2.2rem, 6vw, 4rem);
-}
-
-.artist-profile-player .player-meta .small {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-    max-width: 100%;
-    word-break: break-word;
-}
-
 .artist-albums-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1941,17 +1875,6 @@ body {
 
     .artist-profile-page {
         padding: 1rem 1rem 1.5rem;
-    }
-
-    .artist-profile-player .player-panel {
-        align-items: flex-start;
-    }
-
-    .artist-profile-player .player-art {
-        width: min(100%, 420px);
-        max-width: 420px;
-        min-width: 280px;
-        min-height: 280px;
     }
 }
 
@@ -2164,92 +2087,6 @@ body {
 .site-footer__volume input {
     width: 120px;
     accent-color: #8b5cf6;
-}
-
-.artist-profile-player .player-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1rem;
-    width: 100%;
-    min-height: auto;
-    overflow: visible;
-    border-radius: 1.4rem;
-}
-
-.artist-profile-player .player-cover-box {
-    width: 100%;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    margin-bottom: 0.1rem;
-}
-
-.artist-profile-player .player-art {
-    width: min(100%, 420px);
-    max-width: 420px;
-    min-width: 280px;
-    height: auto;
-    min-height: 280px;
-    aspect-ratio: 1 / 1;
-    border-radius: 1.2rem;
-    overflow: hidden;
-    object-fit: cover;
-    background-size: cover;
-    background-position: center;
-}
-
-.artist-profile-player .player-info-block,
-.artist-profile-player .player-main,
-.artist-profile-player .player-volume {
-    width: 100%;
-}
-
-.artist-profile-player .player-meta {
-    width: 100%;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-}
-
-.artist-profile-player .player-meta .fw-semibold {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-    max-width: 100%;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    word-break: break-word;
-    font-size: clamp(2.2rem, 6vw, 4rem);
-}
-
-.artist-profile-player .player-meta .small {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-    max-width: 100%;
-    word-break: break-word;
-}
-
-@media (max-width: 991.98px) {
-    .artist-profile-player .player-panel {
-        align-items: flex-start;
-    }
-
-    .artist-profile-player .player-cover-box {
-        width: 100%;
-        justify-content: flex-start;
-    }
-
-    .artist-profile-player .player-art {
-        width: min(100%, 420px);
-        max-width: 420px;
-        min-width: 280px;
-        min-height: 280px;
-    }
 }
 
 @media (max-width: 767.98px) {
