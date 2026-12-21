@@ -1326,11 +1326,18 @@ body {
     align-items: center;
     justify-content: center;
     font-size: clamp(2.2rem, 4vw, 3rem);
-    box-shadow: 0 30px 48px rgba(109, 40, 217, 0.3);
+    box-shadow: none;
+    border: 0;
     color: #fff;
     background-size: cover;
     background-position: center;
     overflow: hidden;
+}
+
+@media (min-width: 992px) {
+    .home-player-panel .player-info-block {
+        padding-left: 2rem;
+    }
 }
 
 .player-info-block {
