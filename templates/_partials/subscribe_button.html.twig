@@ -1,0 +1,27 @@
+{% set subscribed = app.user and app.user.isSubscribedToArtist(artist.id) %}
+{% set subscriber_count = artist.subscribers|length %}
+
+{% if is_granted('ROLE_LISTENER') %}
+    <form action="{{ path('app_artist_subscription_toggle', {id: artist.id}) }}"
+          method="post"
+          class="subscribe-control"
+          data-subscribe-control
+          data-artist-id="{{ artist.id }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('subscribe_artist_' ~ artist.id) }}">
+        <input type="hidden" name="return_to" value="{{ app.request.requestUri }}">
+        <button type="submit"
+                class="subscribe-button{{ subscribed ? ' is-subscribed' : '' }}"
+                aria-pressed="{{ subscribed ? 'true' : 'false' }}"
+                data-subscribed="{{ subscribed ? 'true' : 'false' }}">
+            <span aria-hidden="true">🔔</span>
+            <span class="subscribe-button__label">{{ subscribed ? 'Subscribed' : 'Subscribe' }}</span>
+            <span class="subscribe-button__count">{{ subscriber_count }}</span>
+        </button>
+    </form>
+{% else %}
+    <a href="{{ path('app_login') }}" class="subscribe-button subscribe-control" data-subscribe-control data-artist-id="{{ artist.id }}">
+        <span aria-hidden="true">🔔</span>
+        <span class="subscribe-button__label">Subscribe</span>
+        <span class="subscribe-button__count">{{ subscriber_count }}</span>
+    </a>
+{% endif %}

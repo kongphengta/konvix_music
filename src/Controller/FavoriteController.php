@@ -8,8 +8,9 @@ use App\Entity\User;
 use App\Repository\FavoriteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -22,7 +23,7 @@ final class FavoriteController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         FavoriteRepository $favoriteRepository,
-    ): RedirectResponse {
+    ): Response {
         $user = $this->getUser();
         if (!$user instanceof User) {
             return $this->redirectToRoute('app_login');
@@ -41,7 +42,8 @@ final class FavoriteController extends AbstractController
             $user->removeFavorite($favorite);
             $track->removeFavorite($favorite);
             $entityManager->remove($favorite);
-            $this->addFlash('success', 'Le morceau a été retiré de vos favoris.');
+            $liked = false;
+            $flashMessage = 'Votre Like a été retiré de ce morceau.';
         } else {
             $favorite = (new Favorite())
                 ->setUser($user)
@@ -50,10 +52,21 @@ final class FavoriteController extends AbstractController
             $user->addFavorite($favorite);
             $track->addFavorite($favorite);
             $entityManager->persist($favorite);
-            $this->addFlash('success', 'Le morceau a été ajouté à vos favoris.');
+            $liked = true;
+            $flashMessage = 'Merci pour votre Like !';
         }
 
         $entityManager->flush();
+
+        if ($request->isXmlHttpRequest()) {
+            return new JsonResponse([
+                'trackId' => $track->getId(),
+                'liked' => $liked,
+                'favoriteCount' => $track->getFavoriteCount(),
+            ]);
+        }
+
+        $this->addFlash('success', $flashMessage);
 
         return $this->redirect($this->resolveReturnUrl($request));
     }

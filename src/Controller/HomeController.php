@@ -35,6 +35,8 @@ final class HomeController extends AbstractController
 
             $normalizedTracks[] = [
                 'id' => $track->getId(),
+                'artistId' => $artist?->getId(),
+                'subscriberCount' => $artist?->getSubscribers()->count() ?? 0,
                 'title' => $track->getTitle(),
                 'description' => $track->getDescription(),
                 'audioFileName' => $audioFileName,
@@ -43,6 +45,7 @@ final class HomeController extends AbstractController
                 'artistLocation' => $this->resolveArtistLocation($artistProfile),
                 'createdAt' => $track->getCreatedAt(),
                 'listenCount' => $this->resolveListenCount($track),
+                'favoriteCount' => $track->getFavoriteCount(),
             ];
 
             if (count($normalizedTracks) >= 5) {

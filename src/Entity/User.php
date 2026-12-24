@@ -76,12 +76,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Favorite::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $favorites;
 
+    /**
+     * @var Collection<int, TrackComment>
+     */
+    #[ORM\OneToMany(mappedBy: 'author', targetEntity: TrackComment::class, cascade: ['remove'], orphanRemoval: true)]
+    private Collection $trackComments;
+
+    /**
+     * @var Collection<int, ArtistSubscription>
+     */
+    #[ORM\OneToMany(mappedBy: 'listener', targetEntity: ArtistSubscription::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $artistSubscriptions;
+
+    /**
+     * @var Collection<int, ArtistSubscription>
+     */
+    #[ORM\OneToMany(mappedBy: 'artist', targetEntity: ArtistSubscription::class, cascade: ['remove'], orphanRemoval: true)]
+    private Collection $subscribers;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->verificationCodes = new ArrayCollection();
         $this->tracks = new ArrayCollection();
         $this->favorites = new ArrayCollection();
+        $this->trackComments = new ArrayCollection();
+        $this->artistSubscriptions = new ArrayCollection();
+        $this->subscribers = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -298,6 +319,74 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         foreach ($this->favorites as $favorite) {
             if ($favorite->getTrack()?->getId() === $trackId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return Collection<int, TrackComment>
+     */
+    public function getTrackComments(): Collection
+    {
+        return $this->trackComments;
+    }
+
+    public function addTrackComment(TrackComment $comment): static
+    {
+        if (!$this->trackComments->contains($comment)) {
+            $this->trackComments->add($comment);
+            $comment->setAuthor($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ArtistSubscription>
+     */
+    public function getArtistSubscriptions(): Collection
+    {
+        return $this->artistSubscriptions;
+    }
+
+    public function addArtistSubscription(ArtistSubscription $subscription): static
+    {
+        if (!$this->artistSubscriptions->contains($subscription)) {
+            $this->artistSubscriptions->add($subscription);
+            $subscription->setListener($this);
+        }
+
+        return $this;
+    }
+
+    public function removeArtistSubscription(ArtistSubscription $subscription): static
+    {
+        if ($this->artistSubscriptions->removeElement($subscription) && $subscription->getListener() === $this) {
+            $subscription->setListener(null);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ArtistSubscription>
+     */
+    public function getSubscribers(): Collection
+    {
+        return $this->subscribers;
+    }
+
+    public function isSubscribedToArtist(?int $artistId): bool
+    {
+        if ($artistId === null) {
+            return false;
+        }
+
+        foreach ($this->artistSubscriptions as $subscription) {
+            if ($subscription->getArtist()?->getId() === $artistId) {
                 return true;
             }
         }

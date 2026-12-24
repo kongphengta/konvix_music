@@ -54,6 +54,429 @@ const recordCompletedListen = async (listenUrl) => {
     }
 };
 
+const updateFavoriteButton = (button, liked, favoriteCount) => {
+    if (!button) {
+        return;
+    }
+
+    button.classList.toggle('is-favorite', liked);
+    button.setAttribute('aria-pressed', liked ? 'true' : 'false');
+    button.setAttribute('aria-label', liked ? 'Retirer mon Like' : 'Liker ce morceau');
+    button.setAttribute('title', liked ? 'Retirer mon Like' : 'Liker ce morceau');
+    button.dataset.liked = liked ? 'true' : 'false';
+    button.dataset.favoriteCount = String(favoriteCount);
+
+    const count = button.querySelector('.favorite-button__count');
+    if (count) {
+        count.textContent = String(favoriteCount);
+    }
+};
+
+const updateFavoriteControls = ({ trackId, liked, favoriteCount }) => {
+    const normalizedTrackId = String(trackId);
+
+    document.querySelectorAll('[data-favorite-control]').forEach((control) => {
+        if (control.dataset.trackId !== normalizedTrackId) {
+            return;
+        }
+
+        updateFavoriteButton(control.matches('form') ? control.querySelector('button') : control, liked, favoriteCount);
+
+        const count = control.querySelector('.favorite-button__count');
+        if (count) {
+            count.textContent = String(favoriteCount);
+        }
+    });
+
+    document.querySelectorAll(`[data-track-id="${CSS.escape(normalizedTrackId)}"]`).forEach((row) => {
+        row.dataset.favoriteCount = String(favoriteCount);
+    });
+
+    const playerButton = document.getElementById('player-like-button');
+    if (playerButton?.dataset.trackId === normalizedTrackId) {
+        updatePlayerLikeButton(liked, favoriteCount);
+    }
+
+    const playerCount = document.getElementById('player-like-count');
+    if (playerButton === null && playerCount && document.querySelector(`#player-like-login[data-track-id="${CSS.escape(normalizedTrackId)}"]`)) {
+        playerCount.textContent = String(favoriteCount);
+    }
+};
+
+const initFavoriteControls = () => {
+    if (document.documentElement.dataset.favoriteControlsBound === 'true') {
+        return;
+    }
+
+    document.documentElement.dataset.favoriteControlsBound = 'true';
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('form[data-favorite-control], #player-like-form');
+        if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        button?.setAttribute('disabled', '');
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: new FormData(form),
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (!Number.isInteger(result.trackId)
+                || typeof result.liked !== 'boolean'
+                || !Number.isInteger(result.favoriteCount)
+                || result.favoriteCount < 0) {
+                throw new Error('Réponse Like invalide.');
+            }
+
+            updateFavoriteControls(result);
+        } catch (error) {
+            console.error('Impossible de mettre à jour le Like.', error);
+            window.alert('Le Like n’a pas pu être enregistré. Veuillez réessayer.');
+        } finally {
+            button?.removeAttribute('disabled');
+        }
+    });
+};
+
+const updateSubscribeControls = ({ artistId, subscribed, subscriberCount }) => {
+    const normalizedArtistId = String(artistId);
+    document.querySelectorAll('[data-artist-id]').forEach((element) => {
+        if (element.dataset.artistId !== normalizedArtistId) {
+            return;
+        }
+
+        element.dataset.subscribed = subscribed ? 'true' : 'false';
+        element.dataset.subscriberCount = String(subscriberCount);
+    });
+
+    document.querySelectorAll('[data-subscribe-control]').forEach((control) => {
+        if (control.dataset.artistId !== normalizedArtistId) {
+            return;
+        }
+
+        const button = control.matches('form') ? control.querySelector('button') : control;
+        button?.classList.toggle('is-subscribed', subscribed);
+        button?.setAttribute('aria-pressed', subscribed ? 'true' : 'false');
+        const label = control.querySelector('.subscribe-button__label');
+        const count = control.querySelector('.subscribe-button__count');
+        if (label) {
+            label.textContent = subscribed ? 'Subscribed' : 'Subscribe';
+        }
+        if (count) {
+            count.textContent = String(subscriberCount);
+        }
+    });
+
+    const playerButton = document.getElementById('player-subscribe-button');
+    if (playerButton?.dataset.artistId === normalizedArtistId) {
+        updatePlayerSubscribeButton(subscribed, subscriberCount);
+    }
+};
+
+const updatePlayerSubscribeButton = (subscribed, subscriberCount) => {
+    const button = document.getElementById('player-subscribe-button');
+    const label = document.getElementById('player-subscribe-label');
+    const count = document.getElementById('player-subscribe-count');
+
+    button?.classList.toggle('is-subscribed', subscribed);
+    button?.setAttribute('aria-pressed', subscribed ? 'true' : 'false');
+    if (label) {
+        label.textContent = subscribed ? 'Subscribed' : 'Subscribe';
+    }
+    if (count) {
+        count.textContent = String(subscriberCount);
+    }
+};
+
+const initSubscribeControls = () => {
+    if (document.documentElement.dataset.subscribeControlsBound === 'true') {
+        return;
+    }
+
+    document.documentElement.dataset.subscribeControlsBound = 'true';
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('form[data-subscribe-control], #player-subscribe-form');
+        if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        button?.setAttribute('disabled', '');
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: new FormData(form),
+                credentials: 'same-origin',
+            });
+            if (!response.ok) {
+                throw new Error(`Erreur HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (!Number.isInteger(result.artistId)
+                || typeof result.subscribed !== 'boolean'
+                || !Number.isInteger(result.subscriberCount)) {
+                throw new Error('Réponse abonnement invalide.');
+            }
+
+            updateSubscribeControls(result);
+        } catch (error) {
+            console.error('Impossible de mettre à jour l’abonnement.', error);
+            window.alert('L’abonnement n’a pas pu être mis à jour. Veuillez réessayer.');
+        } finally {
+            button?.removeAttribute('disabled');
+        }
+    });
+};
+
+const updatePlayerLikeButton = (liked, favoriteCount) => {
+    const button = document.getElementById('player-like-button');
+    const label = document.getElementById('player-like-label');
+    const count = document.getElementById('player-like-count');
+
+    if (button) {
+        button.classList.toggle('is-liked', liked);
+        button.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        button.setAttribute('aria-label', liked ? 'Retirer mon Like' : 'Liker ce morceau');
+    }
+    if (label) {
+        label.textContent = liked ? 'Liked' : 'Like';
+    }
+    if (count) {
+        count.textContent = String(favoriteCount);
+    }
+};
+
+let commentRequestSequence = 0;
+
+const formatCommentDate = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    return new Intl.DateTimeFormat('fr-FR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    }).format(date);
+};
+
+const renderTrackComments = (comments) => {
+    const list = document.getElementById('track-comments-list');
+    const status = document.getElementById('track-comments-status');
+    if (!list || !status) {
+        return;
+    }
+
+    list.replaceChildren();
+    comments.forEach((comment) => {
+        if (typeof comment?.content !== 'string' || typeof comment?.author !== 'string') {
+            return;
+        }
+
+        const article = document.createElement('article');
+        article.className = 'track-comment';
+
+        const header = document.createElement('div');
+        header.className = 'track-comment__header';
+
+        const author = document.createElement('strong');
+        author.textContent = comment.author;
+
+        const date = document.createElement('time');
+        date.dateTime = comment.createdAt || '';
+        date.textContent = formatCommentDate(comment.createdAt);
+
+        const content = document.createElement('p');
+        content.textContent = comment.content;
+
+        header.append(author, date);
+        article.append(header, content);
+        list.append(article);
+    });
+
+    status.textContent = comments.length === 0 ? 'No comments yet. Be the first to share what this song means to you.' : '';
+};
+
+const loadTrackComments = async (row) => {
+    const panel = document.getElementById('track-comments');
+    const status = document.getElementById('track-comments-status');
+    const count = document.getElementById('track-comments-count');
+    const form = document.getElementById('track-comment-form');
+    const commentUrl = row?.dataset.commentUrl || '';
+    const trackId = row?.dataset.trackId || '';
+
+    if (!panel || !status || !count || !commentUrl || !trackId) {
+        if (panel) {
+            panel.hidden = true;
+        }
+        return;
+    }
+
+    const requestSequence = ++commentRequestSequence;
+    panel.hidden = false;
+    status.textContent = 'Loading comments…';
+    if (form) {
+        form.dataset.commentUrl = commentUrl;
+        form.dataset.commentToken = row.dataset.commentToken || '';
+        form.dataset.trackId = trackId;
+    }
+
+    try {
+        const response = await fetch(commentUrl, {
+            headers: {
+                Accept: 'application/json',
+            },
+            credentials: 'same-origin',
+        });
+        if (!response.ok) {
+            throw new Error(`Erreur HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (requestSequence !== commentRequestSequence) {
+            return;
+        }
+        if (!Array.isArray(result.comments) || !Number.isInteger(result.total)) {
+            throw new Error('Réponse commentaires invalide.');
+        }
+
+        count.textContent = `${result.total} comment${result.total === 1 ? '' : 's'}`;
+        renderTrackComments(result.comments);
+    } catch (error) {
+        if (requestSequence === commentRequestSequence) {
+            console.error('Impossible de charger les commentaires.', error);
+            status.textContent = 'Comments could not be loaded. Please try again.';
+            document.getElementById('track-comments-list')?.replaceChildren();
+        }
+    }
+};
+
+const initTrackCommentForm = () => {
+    if (document.documentElement.dataset.trackCommentFormBound === 'true') {
+        return;
+    }
+
+    document.documentElement.dataset.trackCommentFormBound = 'true';
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('#track-comment-form');
+        if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        event.preventDefault();
+        const contentInput = form.querySelector('#track-comment-content');
+        const submitButton = form.querySelector('#track-comment-submit');
+        const errorElement = document.getElementById('track-comment-error');
+        const content = contentInput?.value.trim() || '';
+
+        if (!form.dataset.commentUrl || !form.dataset.commentToken) {
+            return;
+        }
+        if (content.length < 2 || content.length > 500) {
+            if (errorElement) {
+                errorElement.textContent = 'Your comment must contain between 2 and 500 characters.';
+            }
+            return;
+        }
+
+        if (errorElement) {
+            errorElement.textContent = '';
+        }
+        submitButton?.setAttribute('disabled', '');
+
+        try {
+            const response = await fetch(form.dataset.commentUrl, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': form.dataset.commentToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ content }),
+            });
+
+            if (!response.ok) {
+                let message = 'Your comment could not be published. Please try again.';
+                try {
+                    const problem = await response.json();
+                    if (typeof problem.detail === 'string') {
+                        message = problem.detail;
+                    }
+                } catch {
+                    // Keep the generic message when the response is not JSON.
+                }
+                throw new Error(message);
+            }
+
+            const result = await response.json();
+            if (!result.comment || !Number.isInteger(result.total)) {
+                throw new Error('Invalid comment response.');
+            }
+
+            const list = document.getElementById('track-comments-list');
+            const status = document.getElementById('track-comments-status');
+            const count = document.getElementById('track-comments-count');
+            list?.prepend(createCommentElement(result.comment));
+            if (status) {
+                status.textContent = '';
+            }
+            if (count) {
+                count.textContent = `${result.total} comment${result.total === 1 ? '' : 's'}`;
+            }
+            if (contentInput) {
+                contentInput.value = '';
+                contentInput.focus();
+            }
+        } catch (error) {
+            console.error('Impossible de publier le commentaire.', error);
+            if (errorElement) {
+                errorElement.textContent = error instanceof Error ? error.message : 'Your comment could not be published.';
+            }
+        } finally {
+            submitButton?.removeAttribute('disabled');
+        }
+    });
+};
+
+const createCommentElement = (comment) => {
+    const article = document.createElement('article');
+    article.className = 'track-comment';
+    const header = document.createElement('div');
+    header.className = 'track-comment__header';
+    const author = document.createElement('strong');
+    author.textContent = comment.author || 'Listener';
+    const date = document.createElement('time');
+    date.dateTime = comment.createdAt || '';
+    date.textContent = formatCommentDate(comment.createdAt);
+    const content = document.createElement('p');
+    content.textContent = comment.content || '';
+    header.append(author, date);
+    article.append(header, content);
+
+    return article;
+};
+
 const trackFullPlayback = (audio, onCompleted) => {
     let lastPosition = 0;
     let started = false;
@@ -152,6 +575,14 @@ const initHomePlayer = () => {
     const durationTimeEl = document.getElementById('duration-time');
     const volumeControl = document.getElementById('volume-control');
     const playerArt = document.getElementById('player-art');
+    const playerLikeForm = document.getElementById('player-like-form');
+    const playerLikeButton = document.getElementById('player-like-button');
+    const playerLikeToken = document.getElementById('player-like-token');
+    const playerLikeLogin = document.getElementById('player-like-login');
+    const playerSubscribeForm = document.getElementById('player-subscribe-form');
+    const playerSubscribeButton = document.getElementById('player-subscribe-button');
+    const playerSubscribeToken = document.getElementById('player-subscribe-token');
+    const playerSubscribeLogin = document.getElementById('player-subscribe-login');
     const audio = document.getElementById('artist-public-audio') || new Audio();
     let audioContext = null;
     let gainNode = null;
@@ -387,6 +818,46 @@ const initHomePlayer = () => {
         }
         listenersEl.textContent = formatListenValue(value, unit);
         setCoverArt(cover);
+        loadTrackComments(row);
+
+        const trackId = row.dataset.trackId || '';
+        const favoriteCount = Math.max(0, Number.parseInt(row.dataset.favoriteCount || '0', 10) || 0);
+        const favoriteControl = document.querySelector(`form[data-favorite-control][data-track-id="${CSS.escape(trackId)}"]`);
+        const favoriteButton = favoriteControl?.querySelector('button[type="submit"]');
+        const liked = favoriteButton?.dataset.liked === 'true';
+
+        if (playerLikeForm && favoriteControl && playerLikeButton && playerLikeToken) {
+            playerLikeForm.hidden = false;
+            playerLikeForm.action = favoriteControl.action;
+            playerLikeToken.value = favoriteControl.querySelector('input[name="_token"]')?.value || '';
+            playerLikeButton.dataset.trackId = trackId;
+            updatePlayerLikeButton(liked, favoriteCount);
+        }
+        if (playerLikeLogin) {
+            playerLikeLogin.dataset.trackId = trackId;
+            const playerLikeCount = document.getElementById('player-like-count');
+            if (playerLikeCount) {
+                playerLikeCount.textContent = String(favoriteCount);
+            }
+        }
+
+        const artistId = row.dataset.artistId || '';
+        const subscriberCount = Math.max(0, Number.parseInt(row.dataset.subscriberCount || '0', 10) || 0);
+        const subscribed = row.dataset.subscribed === 'true';
+        if (playerSubscribeForm && playerSubscribeButton && playerSubscribeToken && row.dataset.subscribeUrl && artistId) {
+            playerSubscribeForm.hidden = false;
+            playerSubscribeForm.action = row.dataset.subscribeUrl;
+            playerSubscribeToken.value = row.dataset.subscribeToken || '';
+            playerSubscribeButton.dataset.artistId = artistId;
+            updatePlayerSubscribeButton(subscribed, subscriberCount);
+        }
+        if (playerSubscribeLogin) {
+            playerSubscribeLogin.dataset.artistId = artistId;
+            const playerSubscribeCount = document.getElementById('player-subscribe-count');
+            if (playerSubscribeCount) {
+                playerSubscribeCount.textContent = String(subscriberCount);
+            }
+        }
 
         if (!url) {
             setPlayerFallback(title, artist);
@@ -584,6 +1055,9 @@ const initStandaloneListenTracking = () => {
 };
 
 const initPage = () => {
+    initFavoriteControls();
+    initSubscribeControls();
+    initTrackCommentForm();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
@@ -607,6 +1081,9 @@ if (document.readyState !== 'loading') {
 }
 
 window.addEventListener('pageshow', () => {
+    initFavoriteControls();
+    initSubscribeControls();
+    initTrackCommentForm();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
@@ -624,12 +1101,18 @@ document.addEventListener('turbo:before-render', () => {
 });
 
 document.addEventListener('turbo:load', () => {
+    initFavoriteControls();
+    initSubscribeControls();
+    initTrackCommentForm();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
 });
 
 document.addEventListener('turbo:render', () => {
+    initFavoriteControls();
+    initSubscribeControls();
+    initTrackCommentForm();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();

@@ -1,23 +1,30 @@
 {% set favorite_id = track.id %}
 {% set favorite_active = app.user and app.user.isTrackFavorite(favorite_id) %}
+{% set favorite_count = track.favoriteCount ?? track.getFavoriteCount() %}
 
 {% if app.user %}
-    <form action="{{ path('app_favorite_toggle', {id: favorite_id}) }}" method="post" class="favorite-control">
+    <form action="{{ path('app_favorite_toggle', {id: favorite_id}) }}" method="post" class="favorite-control" data-favorite-control data-track-id="{{ favorite_id }}">
         <input type="hidden" name="_token" value="{{ csrf_token('favorite_track_' ~ favorite_id) }}">
         <input type="hidden" name="return_to" value="{{ app.request.requestUri }}">
         <button type="submit"
                 class="favorite-button{{ favorite_active ? ' is-favorite' : '' }}"
-                aria-label="{{ favorite_active ? 'Retirer des favoris' : 'Ajouter aux favoris' }}"
+                aria-label="{{ favorite_active ? 'Retirer mon Like' : 'Liker ce morceau' }}"
                 aria-pressed="{{ favorite_active ? 'true' : 'false' }}"
-                title="{{ favorite_active ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
-            <span class="favorite-button__icon" aria-hidden="true">{{ favorite_active ? '♥' : '♡' }}</span>
+                data-liked="{{ favorite_active ? 'true' : 'false' }}"
+                data-favorite-count="{{ favorite_count }}"
+                title="{{ favorite_active ? 'Retirer mon Like' : 'Liker ce morceau' }}">
+            <span class="favorite-button__icon" aria-hidden="true">👍</span>
+            <span class="favorite-button__count">{{ favorite_count }}</span>
         </button>
     </form>
 {% else %}
     <a href="{{ path('app_login') }}"
        class="favorite-control favorite-button"
-       aria-label="Connectez-vous pour ajouter ce morceau aux favoris"
-       title="Connectez-vous pour ajouter ce morceau aux favoris">
-        <span class="favorite-button__icon" aria-hidden="true">♡</span>
+       data-favorite-control
+       data-track-id="{{ favorite_id }}"
+       aria-label="Connectez-vous pour liker ce morceau"
+       title="Connectez-vous pour liker ce morceau">
+        <span class="favorite-button__icon" aria-hidden="true">👍</span>
+        <span class="favorite-button__count">{{ favorite_count }}</span>
     </a>
 {% endif %}

@@ -15,7 +15,13 @@
                     <div class="fw-semibold text-white" id="player-title">No track</div>
                     <div class="text-white-50 small" id="player-artist">Choose a track</div>
                     <div class="player-description" id="player-description" hidden></div>
-                    <span class="player-listeners" id="player-listeners">0K listens</span>
+                    <div class="player-engagement">
+                        <span class="player-listeners" id="player-listeners">0K listens</span>
+                        <div class="player-actions">
+                            {% include '_partials/player_like.html.twig' %}
+                            {% include '_partials/player_subscribe.html.twig' %}
+                        </div>
+                    </div>
                 </div>
 
                 <div class="player-main">

@@ -55,6 +55,72 @@
                 </div>
 
                 <div class="col-12">
+                    <section class="auth-card" aria-labelledby="subscriptions-title">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                                <div>
+                                    <p class="text-uppercase small text-secondary-light mb-2">Your network</p>
+                                    <h2 id="subscriptions-title" class="h4 text-white mb-0">Artist subscriptions</h2>
+                                </div>
+                                <span class="favorite-count">{{ subscriptions|length }} {{ subscriptions|length == 1 ? 'artist' : 'artists' }}</span>
+                            </div>
+
+                            {% if subscriptions is empty %}
+                                <div class="favorite-empty">
+                                    <span class="favorite-empty__icon" aria-hidden="true">🔔</span>
+                                    <h3 class="h5 text-white">Follow your favorite artists</h3>
+                                    <p class="text-white-50 mb-3">Subscribe from the music player to see their latest tracks here.</p>
+                                    <a href="{{ path('app_home') }}#songs" class="btn btn-primary">Discover artists</a>
+                                </div>
+                            {% else %}
+                                <div class="subscription-list">
+                                    {% for subscription in subscriptions %}
+                                        {% set artist = subscription.artist %}
+                                        {% set artist_profile = artist.artistProfile %}
+                                        <article class="subscription-card">
+                                            <div>
+                                                <h3>{{ artist_profile ? artist_profile.artistName : (artist.firstName ~ ' ' ~ artist.lastName)|trim }}</h3>
+                                                <p>Subscribed {{ subscription.createdAt|date('d/m/Y') }}</p>
+                                            </div>
+                                            {% if artist_profile %}
+                                                <a href="{{ path('app_artist_public', {slug: artist_profile.slug}) }}" class="btn btn-outline-light btn-sm">View artist</a>
+                                            {% endif %}
+                                            {% include '_partials/subscribe_button.html.twig' with {artist: artist} %}
+                                        </article>
+                                    {% endfor %}
+                                </div>
+
+                                {% if subscribedTracks is not empty %}
+                                    <div class="subscription-releases">
+                                        <h3>Latest from your artists</h3>
+                                        <div class="favorite-list">
+                                            {% for track in subscribedTracks %}
+                                                {% set artist_profile = track.artist.artistProfile %}
+                                                {% set effective_cover_name = track.effectiveCoverImageName ?? track.coverImageName %}
+                                                <article class="favorite-track">
+                                                    <div class="favorite-track__cover">
+                                                        {% if effective_cover_name %}
+                                                            <img src="{{ asset('uploads/tracks/covers/' ~ effective_cover_name) }}" alt="">
+                                                        {% else %}
+                                                            <span aria-hidden="true">♪</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="favorite-track__details">
+                                                        <h3>{{ track.title }}</h3>
+                                                        <p>{{ artist_profile ? artist_profile.artistName : (track.artist.firstName ~ ' ' ~ track.artist.lastName)|trim }}</p>
+                                                    </div>
+                                                    <span class="history-replay-label">{{ track.createdAt|date('d/m/Y') }}</span>
+                                                </article>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-12">
                             <section class="auth-card" aria-labelledby="favorite-tracks-title">
                                 <div class="card-body p-4">
                                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">

@@ -7,6 +7,7 @@ use App\Entity\Favorite;
 use App\Entity\Track;
 use App\Entity\User;
 use App\Entity\UserVerification;
+use App\Repository\ArtistSubscriptionRepository;
 use App\Repository\TrackListenRepository;
 use App\Repository\TrackRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -525,6 +526,7 @@ final class AuthController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         TrackListenRepository $trackListenRepository,
+        ArtistSubscriptionRepository $artistSubscriptionRepository,
     ): Response
     {
         $user = $this->getUser();
@@ -554,12 +556,26 @@ final class AuthController extends AbstractController
             ['createdAt' => 'DESC']
         );
         $listeningHistory = $trackListenRepository->findRecentForListener($user);
+        $subscriptions = $artistSubscriptionRepository->findLatestForListener($user);
+        $subscribedArtistIds = array_map(
+            static fn ($subscription) => $subscription->getArtist()?->getId(),
+            $subscriptions,
+        );
+        $subscribedTracks = $subscribedArtistIds === []
+            ? []
+            : $entityManager->getRepository(Track::class)->findBy(
+                ['artist' => array_values(array_filter($subscribedArtistIds))],
+                ['createdAt' => 'DESC'],
+                12,
+            );
 
         return $this->render('listener/dashboard.html.twig', [
             'user' => $user,
             'profile' => $profileData,
             'favorites' => $favorites,
             'listeningHistory' => $listeningHistory,
+            'subscriptions' => $subscriptions,
+            'subscribedTracks' => $subscribedTracks,
         ]);
     }
 

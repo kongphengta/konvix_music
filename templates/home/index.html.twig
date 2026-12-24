@@ -50,7 +50,7 @@
                     {% for track in tracks %}
                         {% set audioUrl = track.audioFileName is not empty ? asset('uploads/tracks/audio/' ~ track.audioFileName) : null %}
                         {% set coverUrl = track.coverFileName is not empty ? asset('uploads/tracks/covers/' ~ track.coverFileName) : '' %}
-                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-id="{{ track.id }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-description="{{ track.description }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}">
+                        <div class="track-row{% if loop.first %} is-active{% endif %}" data-track-id="{{ track.id }}" data-artist-id="{{ track.artistId }}" data-subscribe-url="{{ track.artistId ? path('app_artist_subscription_toggle', {id: track.artistId}) : '' }}" data-subscribe-token="{{ track.artistId ? csrf_token('subscribe_artist_' ~ track.artistId) : '' }}" data-subscribed="{{ app.user and track.artistId and app.user.isSubscribedToArtist(track.artistId) ? 'true' : 'false' }}" data-subscriber-count="{{ track.subscriberCount }}" data-listen-url="{{ path('app_track_listen', {id: track.id}) }}" data-comment-url="{{ path('app_track_comments', {id: track.id}) }}" data-comment-token="{{ csrf_token('comment_track_' ~ track.id) }}" data-track-title="{{ track.title }}" data-track-artist="{{ track.artistName }}" data-track-description="{{ track.description }}" data-track-url="{{ audioUrl is not null ? audioUrl : '' }}" data-track-cover="{{ coverUrl }}" data-track-listeners="{{ track.listenCount }}" data-favorite-count="{{ track.favoriteCount }}">
                             <div class="track-cover">{{ loop.index <= 9 ? '0' ~ loop.index : loop.index }}</div>
                             <div class="track-info">
                                 <span class="track-title">{{ track.title }}</span>
@@ -81,6 +81,7 @@
             <div class="player-bar home-player-bar">
                 {% include '_partials/player.html.twig' with {artistAudio: false} only %}
             </div>
+            {% include '_partials/track_comments.html.twig' %}
         </section>
 
     </main>

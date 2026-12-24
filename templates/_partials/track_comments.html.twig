@@ -1,0 +1,36 @@
+<section class="track-comments" id="track-comments" aria-labelledby="track-comments-title" hidden>
+    <div class="track-comments__header">
+        <div>
+            <span class="section-tag">Community</span>
+            <h2 id="track-comments-title">What does this song mean to you?</h2>
+        </div>
+        <span class="track-comments__count" id="track-comments-count">0 comments</span>
+    </div>
+
+    <div class="track-comments__composer">
+        {% if is_granted('ROLE_LISTENER') %}
+            <form id="track-comment-form" class="track-comment-form" novalidate>
+                <label for="track-comment-content">Share your thoughts</label>
+                <textarea id="track-comment-content"
+                          name="content"
+                          rows="3"
+                          minlength="2"
+                          maxlength="500"
+                          required
+                          placeholder="Tell us what this song means to you…"></textarea>
+                <div class="track-comment-form__footer">
+                    <span class="track-comment-form__error" id="track-comment-error" role="alert" aria-live="polite"></span>
+                    <button type="submit" class="btn btn-primary" id="track-comment-submit">Post comment</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="track-comments__login">
+                <p>Sign in with your listener account to join the conversation.</p>
+                <a href="{{ path('app_login') }}" class="btn btn-outline-light">Sign in to comment</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="track-comments__status" id="track-comments-status" aria-live="polite">Loading comments…</div>
+    <div class="track-comments__list" id="track-comments-list"></div>
+</section>

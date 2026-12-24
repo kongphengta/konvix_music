@@ -1,0 +1,21 @@
+{% if app.user %}
+    <form method="post" class="player-like-form" id="player-like-form" hidden>
+        <input type="hidden" name="_token" id="player-like-token">
+        <input type="hidden" name="return_to" value="{{ app.request.requestUri }}">
+        <button type="submit"
+                class="player-like-button"
+                id="player-like-button"
+                aria-pressed="false"
+                aria-label="Liker ce morceau">
+            <span aria-hidden="true">👍</span>
+            <span id="player-like-label">Like</span>
+            <span class="player-like-count" id="player-like-count">0</span>
+        </button>
+    </form>
+{% else %}
+    <a href="{{ path('app_login') }}" class="player-like-button" id="player-like-login">
+        <span aria-hidden="true">👍</span>
+        <span>Like</span>
+        <span class="player-like-count" id="player-like-count">0</span>
+    </a>
+{% endif %}

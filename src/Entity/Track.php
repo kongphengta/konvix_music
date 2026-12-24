@@ -67,10 +67,17 @@ class Track
     #[ORM\OneToMany(mappedBy: 'track', targetEntity: Favorite::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $favorites;
 
+    /**
+     * @var Collection<int, TrackComment>
+     */
+    #[ORM\OneToMany(mappedBy: 'track', targetEntity: TrackComment::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $comments;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->favorites = new ArrayCollection();
+        $this->comments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -357,6 +364,11 @@ class Track
         return $this->favorites;
     }
 
+    public function getFavoriteCount(): int
+    {
+        return $this->favorites->count();
+    }
+
     public function addFavorite(Favorite $favorite): static
     {
         if (!$this->favorites->contains($favorite)) {
@@ -371,6 +383,24 @@ class Track
     {
         if ($this->favorites->removeElement($favorite) && $favorite->getTrack() === $this) {
             $favorite->setTrack(null);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, TrackComment>
+     */
+    public function getComments(): Collection
+    {
+        return $this->comments;
+    }
+
+    public function addComment(TrackComment $comment): static
+    {
+        if (!$this->comments->contains($comment)) {
+            $this->comments->add($comment);
+            $comment->setTrack($this);
         }
 
         return $this;

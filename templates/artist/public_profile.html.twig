@@ -38,7 +38,9 @@
 
                             <div class="artist-profile-hero__actions">
                                 <button type="button" class="btn btn-primary btn-lg artist-profile-button">Listen</button>
-                                <button type="button" class="btn btn-outline-light btn-lg artist-profile-button artist-profile-button--ghost">Follow</button>
+                                {% if profile.user.id %}
+                                    {% include '_partials/subscribe_button.html.twig' with {artist: profile.user} %}
+                                {% endif %}
                             </div>
                         </div>
                     </section>
@@ -73,13 +75,21 @@
                                             {% set audioUrl = effectiveAudioName is not empty ? asset('uploads/tracks/audio/' ~ effectiveAudioName) : null %}
                                             <tr class="artist-track-row{% if loop.first %} is-active{% endif %}"
                                                 data-track-id="{{ track.id }}"
+                                                data-artist-id="{{ profile.user.id }}"
+                                                data-subscribe-url="{{ profile.user.id ? path('app_artist_subscription_toggle', {id: profile.user.id}) : '' }}"
+                                                data-subscribe-token="{{ profile.user.id ? csrf_token('subscribe_artist_' ~ profile.user.id) : '' }}"
+                                                data-subscribed="{{ app.user and app.user.isSubscribedToArtist(profile.user.id) ? 'true' : 'false' }}"
+                                                data-subscriber-count="{{ profile.user.subscribers|length }}"
                                                 data-listen-url="{{ path('app_track_listen', {id: track.id}) }}"
+                                                data-comment-url="{{ path('app_track_comments', {id: track.id}) }}"
+                                                data-comment-token="{{ csrf_token('comment_track_' ~ track.id) }}"
                                                 data-track-title="{{ track.title }}"
                                                 data-track-artist="{{ profile.artistName }}"
                                                 data-track-description="{{ track.description }}"
                                                 data-track-url="{{ audioUrl is not null ? audioUrl : '' }}"
                                                 data-track-cover="{{ effectiveCoverName is not empty ? asset('uploads/tracks/covers/' ~ effectiveCoverName) : '' }}"
                                                 data-track-listeners="{{ track.getListenCountLabel() }}"
+                                                data-favorite-count="{{ track.getFavoriteCount() }}"
                                                 data-track-duration="{{ track.durationLabel ?? '0:00' }}"
                                             >
                                                 <td class="artist-tracks-table__title-cell">
@@ -115,6 +125,7 @@
                         <div class="player-bar artist-profile-player">
                             {% include '_partials/player.html.twig' with {artistAudio: true} only %}
                         </div>
+                        {% include '_partials/track_comments.html.twig' %}
 
                         <section class="artist-albums-panel" id="artist-playlists" data-player-playlist>
                             <div class="artist-tracks-panel__header">
@@ -130,13 +141,21 @@
                                     {% set albumCoverName = track and (track.effectiveCoverImageName ?? track.coverImageName) ? (track.effectiveCoverImageName ?? track.coverImageName) : '' %}
                                     <article class="artist-album-card{% if loop.first %} is-active{% endif %}"
                                              data-track-id="{{ track ? track.id : '' }}"
+                                             data-artist-id="{{ profile.user.id }}"
+                                             data-subscribe-url="{{ profile.user.id ? path('app_artist_subscription_toggle', {id: profile.user.id}) : '' }}"
+                                             data-subscribe-token="{{ profile.user.id ? csrf_token('subscribe_artist_' ~ profile.user.id) : '' }}"
+                                             data-subscribed="{{ app.user and app.user.isSubscribedToArtist(profile.user.id) ? 'true' : 'false' }}"
+                                             data-subscriber-count="{{ profile.user.subscribers|length }}"
                                              data-listen-url="{{ track ? path('app_track_listen', {id: track.id}) : '' }}"
+                                             data-comment-url="{{ track ? path('app_track_comments', {id: track.id}) : '' }}"
+                                             data-comment-token="{{ track ? csrf_token('comment_track_' ~ track.id) : '' }}"
                                              data-track-title="{{ track ? track.title : 'New playlist' }}"
                                              data-track-artist="{{ profile.artistName }}"
                                              data-track-description="{{ track ? track.description : '' }}"
                                              data-track-url="{{ albumAudioName ? asset('uploads/tracks/audio/' ~ albumAudioName) : '' }}"
                                              data-track-cover="{{ albumCoverName ? asset('uploads/tracks/covers/' ~ albumCoverName) : '' }}"
                                              data-track-listeners="{{ track ? track.getListenCountLabel() : '0K listens' }}"
+                                             data-favorite-count="{{ track ? track.getFavoriteCount() : 0 }}"
                                     >
                                         {% if track and albumCoverName %}
                                             <img src="{{ asset('uploads/tracks/covers/' ~ albumCoverName) }}" alt="{{ track.title }}" class="artist-album-card__cover">
