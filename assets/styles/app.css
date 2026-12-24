@@ -1523,6 +1523,14 @@ body {
     align-items: center;
     gap: 0.55rem;
     flex-wrap: wrap;
+    min-width: max-content;
+}
+
+.player-actions .player-like-button,
+.player-actions .player-subscribe-button {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1;
 }
 
 .player-like-form {
