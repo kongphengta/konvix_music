@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konvix Music | Search{% endblock %}
+
+{% block body %}
+    {% include '_partials/header.html.twig' %}
+
+    <main class="search-page app-shell">
+        <div class="container-fluid px-4 px-lg-5">
+            <section class="search-page__hero">
+                <span class="section-tag">Discovery</span>
+                <h1>Search Konvix Music</h1>
+                <form action="{{ path('app_search') }}" method="get" class="search-page__form" role="search">
+                    <label class="visually-hidden" for="search-page-query">Search tracks, artists and playlists</label>
+                    <input id="search-page-query" type="search" name="q" value="{{ query }}" minlength="2" maxlength="100" placeholder="Track, artist or playlist…" autofocus>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+                {% if query is not empty %}
+                    <nav class="search-filters" aria-label="Search categories">
+                        <a href="{{ path('app_search', {q: query}) }}" class="{{ type == 'all' ? 'is-active' : '' }}">All</a>
+                        <a href="{{ path('app_search', {q: query, type: 'tracks'}) }}" class="{{ type == 'tracks' ? 'is-active' : '' }}">Tracks ({{ counts.tracks }})</a>
+                        <a href="{{ path('app_search', {q: query, type: 'artists'}) }}" class="{{ type == 'artists' ? 'is-active' : '' }}">Artists ({{ counts.artists }})</a>
+                        <a href="{{ path('app_search', {q: query, type: 'playlists'}) }}" class="{{ type == 'playlists' ? 'is-active' : '' }}">Playlists ({{ counts.playlists }})</a>
+                    </nav>
+                {% endif %}
+            </section>
+
+            {% if query is empty %}
+                <div class="search-empty">
+                    <span aria-hidden="true">⌕</span>
+                    <h2>What do you want to hear?</h2>
+                    <p>Search for a track, an artist, a city or a playlist.</p>
+                </div>
+            {% elseif counts.tracks + counts.artists + counts.playlists == 0 %}
+                <div class="search-empty">
+                    <span aria-hidden="true">♪</span>
+                    <h2>No results for “{{ query }}”</h2>
+                    <p>Try another title, artist or a shorter search.</p>
+                </div>
+            {% else %}
+                <div class="search-results-summary">
+                    {{ counts[type] ?? (counts.tracks + counts.artists + counts.playlists) }} results for “{{ query }}”
+                </div>
+
+                {% if tracks is not empty %}
+                    <section class="search-results-section" aria-labelledby="track-results-title">
+                        <div class="search-results-section__heading">
+                            <h2 id="track-results-title">Tracks</h2>
+                            <span>{{ counts.tracks }}</span>
+                            {% if type == 'all' and counts.tracks > tracks|length %}
+                                <a href="{{ path('app_search', {q: query, type: 'tracks'}) }}">View all tracks</a>
+                            {% endif %}
+                        </div>
+                        <div class="search-result-grid search-result-grid--tracks">
+                            {% for track in tracks %}
+                                {% set profile = track.artist.artistProfile %}
+                                {% set cover = track.effectiveCoverImageName ?? track.coverImageName %}
+                                <article class="search-track-card">
+                                    <div class="search-track-card__cover">
+                                        {% if cover %}
+                                            <img src="{{ asset('uploads/tracks/covers/' ~ cover) }}" alt="" width="72" height="72">
+                                        {% else %}
+                                            <span aria-hidden="true">♪</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="search-track-card__content">
+                                        <h3>{{ track.title }}</h3>
+                                        <p>{{ profile ? profile.artistName : track.artist.firstName }} · {{ track.genre ?: 'Music' }}</p>
+                                        <span>{{ track.listenCountLabel }}</span>
+                                    </div>
+                                    {% if profile %}
+                                        <a href="{{ path('app_artist_public', {slug: profile.slug}) }}" class="btn btn-outline-light btn-sm" aria-label="Open {{ track.title }}">Open</a>
+                                    {% endif %}
+                                </article>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {% if artists is not empty %}
+                    <section class="search-results-section" aria-labelledby="artist-results-title">
+                        <div class="search-results-section__heading">
+                            <h2 id="artist-results-title">Artists</h2>
+                            <span>{{ counts.artists }}</span>
+                            {% if type == 'all' and counts.artists > artists|length %}
+                                <a href="{{ path('app_search', {q: query, type: 'artists'}) }}">View all artists</a>
+                            {% endif %}
+                        </div>
+                        <div class="search-result-grid">
+                            {% for profile in artists %}
+                                <article class="search-artist-card">
+                                    <div class="search-artist-card__avatar">
+                                        {% if profile.avatar %}
+                                            <img src="{{ asset('uploads/artists/' ~ profile.avatar) }}" alt="" width="64" height="64">
+                                        {% else %}
+                                            {{ profile.artistName|first|upper }}
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h3>{{ profile.artistName }}</h3>
+                                        <p>{{ [profile.city, profile.country]|filter(value => value)|join(' · ') ?: 'Independent artist' }}</p>
+                                    </div>
+                                    <a href="{{ path('app_artist_public', {slug: profile.slug}) }}" class="btn btn-outline-light btn-sm">View artist</a>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {% if playlists is not empty %}
+                    <section class="search-results-section" aria-labelledby="playlist-results-title">
+                        <div class="search-results-section__heading">
+                            <h2 id="playlist-results-title">Playlists</h2>
+                            <span>{{ counts.playlists }}</span>
+                            {% if type == 'all' and counts.playlists > playlists|length %}
+                                <a href="{{ path('app_search', {q: query, type: 'playlists'}) }}">View all playlists</a>
+                            {% endif %}
+                        </div>
+                        <div class="search-result-grid">
+                            {% for playlist in playlists %}
+                                <article class="search-playlist-card">
+                                    <span class="search-playlist-card__icon" aria-hidden="true">♫</span>
+                                    <div>
+                                        <h3>{{ playlist.playlist }}</h3>
+                                        <p>{{ playlist.artistName }} · {{ playlist.trackCount }} tracks</p>
+                                    </div>
+                                    <a href="{{ path('app_artist_public_playlists', {slug: playlist.slug}) }}" class="btn btn-outline-light btn-sm">Open playlists</a>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                {% if type != 'all' and totalPages > 1 %}
+                    <nav class="search-pagination" aria-label="Search result pages">
+                        {% if currentPage > 1 %}
+                            <a href="{{ path('app_search', {q: query, type: type, page: currentPage - 1}) }}">Previous</a>
+                        {% endif %}
+                        <span>Page {{ currentPage }} of {{ totalPages }}</span>
+                        {% if currentPage < totalPages %}
+                            <a href="{{ path('app_search', {q: query, type: type, page: currentPage + 1}) }}">Next</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            {% endif %}
+        </div>
+    </main>
+
+    {% include '_partials/footer.html.twig' %}
+{% endblock %}

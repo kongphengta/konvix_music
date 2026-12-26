@@ -192,6 +192,129 @@ body {
     gap: 0.9rem;
 }
 
+.global-search {
+    position: relative;
+    width: min(24rem, 28vw);
+    margin-left: auto;
+}
+
+.global-search__form {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0 0.45rem 0 0.9rem;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 0.8rem;
+    background: rgba(255, 255, 255, 0.045);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.global-search__form:focus-within {
+    border-color: rgba(139, 92, 246, 0.7);
+    background: rgba(15, 23, 42, 0.9);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.global-search__form input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: #fff;
+    background: transparent;
+    font-size: 0.84rem;
+}
+
+.global-search__form input::placeholder {
+    color: rgba(226, 232, 240, 0.48);
+}
+
+.global-search__form button {
+    width: 2.1rem;
+    height: 2.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0.6rem;
+    color: rgba(255, 255, 255, 0.7);
+    background: transparent;
+}
+
+.global-search__form button:hover {
+    color: #fff;
+    background: rgba(139, 92, 246, 0.16);
+}
+
+.global-search__form svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.global-search__suggestions {
+    position: absolute;
+    z-index: 1200;
+    top: calc(100% + 0.55rem);
+    right: 0;
+    left: 0;
+    max-height: min(70vh, 32rem);
+    padding: 0.45rem;
+    overflow-y: auto;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 0.9rem;
+    background: rgba(8, 13, 24, 0.98);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42);
+}
+
+.global-search__group + .global-search__group {
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.global-search__group-title {
+    display: block;
+    padding: 0.35rem 0.65rem;
+    color: rgba(196, 181, 253, 0.72);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.global-search__suggestion {
+    display: block;
+    padding: 0.65rem;
+    border-radius: 0.65rem;
+    color: #fff;
+    text-decoration: none;
+}
+
+.global-search__suggestion:hover,
+.global-search__suggestion:focus-visible {
+    background: rgba(139, 92, 246, 0.14);
+}
+
+.global-search__suggestion strong,
+.global-search__suggestion small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-search__suggestion strong {
+    font-size: 0.86rem;
+}
+
+.global-search__suggestion small {
+    margin-top: 0.15rem;
+    color: rgba(226, 232, 240, 0.52);
+    font-size: 0.73rem;
+}
+
 .artist-header__login,
 .artist-header__signup {
     text-decoration: none;
@@ -456,6 +579,293 @@ body {
 
     .navbar-collapse {
         width: 100%;
+    }
+
+    .global-search {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+.search-page {
+    min-height: 75vh;
+    padding: clamp(2rem, 5vw, 4rem) 0 5rem;
+}
+
+.search-page__hero {
+    max-width: 860px;
+    margin: 0 auto 3rem;
+    text-align: center;
+}
+
+.search-page__hero h1 {
+    margin: 0.75rem 0 1.5rem;
+    color: #fff;
+    font-size: clamp(2rem, 5vw, 4rem);
+    letter-spacing: -0.05em;
+}
+
+.search-page__form {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.55rem;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 1.1rem;
+    background: rgba(8, 13, 24, 0.75);
+    box-shadow: var(--shadow-soft);
+}
+
+.search-page__form input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.8rem 0.9rem;
+    border: 0;
+    outline: 0;
+    color: #fff;
+    background: transparent;
+}
+
+.search-filters {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+.search-filters a {
+    padding: 0.48rem 0.8rem;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 999px;
+    color: rgba(226, 232, 240, 0.68);
+    background: rgba(15, 23, 42, 0.45);
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+.search-filters a.is-active,
+.search-filters a:hover {
+    border-color: rgba(139, 92, 246, 0.5);
+    color: #fff;
+    background: rgba(139, 92, 246, 0.22);
+}
+
+.search-empty {
+    padding: 4rem 1rem;
+    text-align: center;
+    color: rgba(226, 232, 240, 0.62);
+}
+
+.search-empty > span {
+    color: #a78bfa;
+    font-size: 3rem;
+}
+
+.search-empty h2 {
+    margin: 1rem 0 0.5rem;
+    color: #fff;
+}
+
+.search-results-summary {
+    margin-bottom: 2rem;
+    color: rgba(226, 232, 240, 0.58);
+    font-size: 0.9rem;
+}
+
+.search-results-section + .search-results-section {
+    margin-top: 3rem;
+}
+
+.search-results-section__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.search-results-section__heading > a {
+    margin-left: auto;
+    color: #c4b5fd;
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+.search-results-section__heading h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.search-results-section__heading span {
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    color: #ddd6fe;
+    background: rgba(139, 92, 246, 0.15);
+    font-size: 0.75rem;
+}
+
+.search-result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.search-result-grid--tracks {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.search-track-card,
+.search-artist-card,
+.search-playlist-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 1rem;
+    background: rgba(15, 23, 42, 0.58);
+}
+
+.search-track-card__cover,
+.search-track-card__cover img,
+.search-artist-card__avatar,
+.search-artist-card__avatar img {
+    max-width: 72px;
+    max-height: 72px;
+    flex: 0 0 72px;
+}
+
+.search-track-card__cover {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    color: #fff;
+    background: linear-gradient(135deg, #6d28d9, #2563eb);
+}
+
+.search-track-card__cover img,
+.search-artist-card__avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    object-fit: cover;
+}
+
+.search-track-card__content,
+.search-artist-card > div:nth-child(2),
+.search-playlist-card > div {
+    min-width: 0;
+    margin-right: auto;
+}
+
+.search-track-card h3,
+.search-artist-card h3,
+.search-playlist-card h3 {
+    margin: 0 0 0.25rem;
+    color: #fff;
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-track-card p,
+.search-track-card span,
+.search-artist-card p,
+.search-playlist-card p {
+    display: block;
+    margin: 0;
+    color: rgba(226, 232, 240, 0.55);
+    font-size: 0.78rem;
+}
+
+.search-track-card__content > span {
+    margin-top: 0.25rem;
+}
+
+.search-artist-card__avatar {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.search-artist-card__avatar,
+.search-artist-card__avatar img {
+    width: 64px;
+    max-width: 64px;
+    height: 64px;
+    max-height: 64px;
+    flex-basis: 64px;
+}
+
+.search-playlist-card__icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border-radius: 0.8rem;
+    color: #ddd6fe;
+    background: rgba(139, 92, 246, 0.2);
+    font-size: 1.5rem;
+}
+
+.search-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.search-pagination a {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid rgba(139, 92, 246, 0.32);
+    border-radius: 0.75rem;
+    color: #ddd6fe;
+    background: rgba(139, 92, 246, 0.12);
+    text-decoration: none;
+}
+
+.search-pagination span {
+    color: rgba(226, 232, 240, 0.58);
+    font-size: 0.82rem;
+}
+
+@media (max-width: 575.98px) {
+    .search-page__form {
+        flex-direction: column;
+    }
+
+    .search-track-card,
+    .search-artist-card,
+    .search-playlist-card {
+        align-items: center;
+        flex-direction: row;
+    }
+
+    .search-track-card > .btn,
+    .search-artist-card > .btn,
+    .search-playlist-card > .btn {
+        margin-left: auto;
     }
 }
 

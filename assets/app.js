@@ -556,6 +556,117 @@ const initHeaderDropdowns = () => {
     });
 };
 
+const initGlobalSearch = () => {
+    document.querySelectorAll('[data-global-search]').forEach((root) => {
+        if (root.dataset.searchInitialized === 'true') {
+            return;
+        }
+        root.dataset.searchInitialized = 'true';
+
+        const input = root.querySelector('input[type="search"]');
+        const suggestions = root.querySelector('.global-search__suggestions');
+        if (!(input instanceof HTMLInputElement) || !suggestions) {
+            return;
+        }
+
+        let timer = null;
+        let requestId = 0;
+
+        const closeSuggestions = () => {
+            suggestions.hidden = true;
+            suggestions.replaceChildren();
+            input.setAttribute('aria-expanded', 'false');
+        };
+
+        const appendGroup = (label, items) => {
+            if (!Array.isArray(items) || items.length === 0) {
+                return;
+            }
+
+            const group = document.createElement('section');
+            group.className = 'global-search__group';
+            const title = document.createElement('span');
+            title.className = 'global-search__group-title';
+            title.textContent = label;
+            group.append(title);
+
+            items.forEach((item) => {
+                if (typeof item?.title !== 'string' || typeof item?.url !== 'string') {
+                    return;
+                }
+                const link = document.createElement('a');
+                link.className = 'global-search__suggestion';
+                link.href = item.url;
+                link.setAttribute('role', 'option');
+
+                const content = document.createElement('span');
+                const name = document.createElement('strong');
+                name.textContent = item.title;
+                content.append(name);
+                if (typeof item.subtitle === 'string' && item.subtitle !== '') {
+                    const subtitle = document.createElement('small');
+                    subtitle.textContent = item.subtitle;
+                    content.append(subtitle);
+                }
+                link.append(content);
+                group.append(link);
+            });
+            suggestions.append(group);
+        };
+
+        input.addEventListener('input', () => {
+            window.clearTimeout(timer);
+            const query = input.value.trim();
+            if (query.length < 2) {
+                closeSuggestions();
+                return;
+            }
+
+            timer = window.setTimeout(async () => {
+                const currentRequest = ++requestId;
+                const url = new URL(root.dataset.suggestionsUrl || '/search/suggestions', window.location.origin);
+                url.searchParams.set('q', query);
+                try {
+                    const response = await fetch(url, {
+                        headers: { Accept: 'application/json' },
+                        credentials: 'same-origin',
+                    });
+                    if (!response.ok) {
+                        throw new Error(`Erreur HTTP ${response.status}`);
+                    }
+                    const result = await response.json();
+                    if (currentRequest !== requestId) {
+                        return;
+                    }
+                    suggestions.replaceChildren();
+                    appendGroup('Tracks', result.tracks);
+                    appendGroup('Artists', result.artists);
+                    appendGroup('Playlists', result.playlists);
+                    suggestions.hidden = suggestions.childElementCount === 0;
+                    input.setAttribute('aria-expanded', suggestions.hidden ? 'false' : 'true');
+                } catch (error) {
+                    if (currentRequest === requestId) {
+                        console.error('Impossible de charger les suggestions.', error);
+                        closeSuggestions();
+                    }
+                }
+            }, 250);
+        });
+
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeSuggestions();
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!root.contains(event.target)) {
+                closeSuggestions();
+            }
+        });
+    });
+};
+
 const initHomePlayer = () => {
     const playlistRoots = [...document.querySelectorAll('[data-player-playlist]')];
 
@@ -1058,6 +1169,7 @@ const initPage = () => {
     initFavoriteControls();
     initSubscribeControls();
     initTrackCommentForm();
+    initGlobalSearch();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
@@ -1084,6 +1196,7 @@ window.addEventListener('pageshow', () => {
     initFavoriteControls();
     initSubscribeControls();
     initTrackCommentForm();
+    initGlobalSearch();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
@@ -1104,6 +1217,7 @@ document.addEventListener('turbo:load', () => {
     initFavoriteControls();
     initSubscribeControls();
     initTrackCommentForm();
+    initGlobalSearch();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
@@ -1113,6 +1227,7 @@ document.addEventListener('turbo:render', () => {
     initFavoriteControls();
     initSubscribeControls();
     initTrackCommentForm();
+    initGlobalSearch();
     initHeaderDropdowns();
     initHomePlayer();
     initStandaloneListenTracking();
