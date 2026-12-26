@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konvix Music | My playlists{% endblock %}
+
+{% block body %}
+    {% include '_partials/header.html.twig' %}
+
+    <main class="playlist-library">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="playlist-library__heading">
+                <div>
+                    <span class="section-tag">Your library</span>
+                    <h1>My playlists</h1>
+                </div>
+                <a href="{{ path('app_listener_dashboard') }}" class="btn btn-outline-light">Back to my space</a>
+            </div>
+
+            <form action="{{ path('app_playlist_create') }}" method="post" class="playlist-create-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('create_playlist') }}">
+                <div>
+                    <label for="playlist-name">Playlist name</label>
+                    <input id="playlist-name" name="name" maxlength="120" required placeholder="My road trip playlist">
+                </div>
+                <div>
+                    <label for="playlist-description">Description</label>
+                    <textarea id="playlist-description" name="description" rows="2" maxlength="1000" placeholder="Optional description"></textarea>
+                </div>
+                <label class="playlist-visibility">
+                    <input type="checkbox" name="is_public" value="1">
+                    <span>Make this playlist public</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Create playlist</button>
+            </form>
+
+            <div class="listener-playlist-grid">
+                {% for playlist in playlists %}
+                    <article class="listener-playlist-card">
+                        <div class="listener-playlist-card__cover">
+                            {% set firstItem = playlist.items|first %}
+                            {% set cover = firstItem ? (firstItem.track.effectiveCoverImageName ?? firstItem.track.coverImageName) : null %}
+                            {% if cover %}
+                                <img src="{{ asset('uploads/tracks/covers/' ~ cover) }}" alt="">
+                            {% else %}
+                                <span aria-hidden="true">♫</span>
+                            {% endif %}
+                        </div>
+                        <div class="listener-playlist-card__content">
+                            <span class="playlist-visibility-badge">{{ playlist.isPublic ? 'Public' : 'Private' }}</span>
+                            <h2>{{ playlist.name }}</h2>
+                            <p>{{ playlist.items|length }} {{ playlist.items|length == 1 ? 'track' : 'tracks' }}</p>
+                            <div class="listener-playlist-card__actions">
+                                <a href="{{ path('app_playlist_manage', {id: playlist.id}) }}" class="btn btn-outline-light btn-sm">Manage</a>
+                                <a href="{{ path('app_playlist_public', {slug: playlist.slug}) }}" class="btn btn-primary btn-sm">Play</a>
+                            </div>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="favorite-empty">
+                        <span class="favorite-empty__icon" aria-hidden="true">♫</span>
+                        <h2 class="h4 text-white">Your first playlist starts here</h2>
+                        <p class="text-white-50">Create a playlist, then add the tracks you love.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    {% include '_partials/footer.html.twig' %}
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konvix Music | {{ playlist.name }}{% endblock %}
+
+{% block body %}
+    {% include '_partials/header.html.twig' %}
+
+    <main class="playlist-library">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="playlist-library__heading">
+                <div>
+                    <span class="section-tag">Manage playlist</span>
+                    <h1>{{ playlist.name }}</h1>
+                    <p>{{ playlist.items|length }} {{ playlist.items|length == 1 ? 'track' : 'tracks' }} · {{ playlist.isPublic ? 'Public' : 'Private' }}</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_playlist_public', {slug: playlist.slug}) }}" class="btn btn-primary">Open player</a>
+                    <a href="{{ path('app_listener_playlists') }}" class="btn btn-outline-light">My playlists</a>
+                </div>
+            </div>
+
+            <form action="{{ path('app_playlist_update', {id: playlist.id}) }}" method="post" class="playlist-create-form playlist-create-form--settings">
+                <input type="hidden" name="_token" value="{{ csrf_token('update_playlist_' ~ playlist.id) }}">
+                <div>
+                    <label for="playlist-name">Playlist name</label>
+                    <input id="playlist-name" name="name" maxlength="120" required value="{{ playlist.name }}">
+                </div>
+                <div>
+                    <label for="playlist-description">Description</label>
+                    <textarea id="playlist-description" name="description" rows="2" maxlength="1000">{{ playlist.description }}</textarea>
+                </div>
+                <label class="playlist-visibility">
+                    <input type="checkbox" name="is_public" value="1" {{ playlist.isPublic ? 'checked' : '' }}>
+                    <span>Public and shareable</span>
+                </label>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+
+            <section class="playlist-manage-layout">
+                <div>
+                    <div class="playlist-section-heading">
+                        <h2>Playlist tracks</h2>
+                        <span>{{ playlist.items|length }}</span>
+                    </div>
+                    <div class="playlist-track-list">
+                        {% for item in playlist.items %}
+                            {% set track = item.track %}
+                            {% set cover = track.effectiveCoverImageName ?? track.coverImageName %}
+                            <article class="playlist-track-row">
+                                <span class="playlist-track-row__position">{{ loop.index }}</span>
+                                <div class="favorite-track__cover">
+                                    {% if cover %}
+                                        <img src="{{ asset('uploads/tracks/covers/' ~ cover) }}" alt="">
+                                    {% else %}
+                                        <span aria-hidden="true">♪</span>
+                                    {% endif %}
+                                </div>
+                                <div class="favorite-track__details">
+                                    <h3>{{ track.title }}</h3>
+                                    <p>{{ track.artist.artistProfile ? track.artist.artistProfile.artistName : (track.artist.firstName ~ ' ' ~ track.artist.lastName) }}</p>
+                                </div>
+                                <form action="{{ path('app_playlist_track_toggle', {playlistId: playlist.id, trackId: track.id}) }}" method="post">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('playlist_track_' ~ playlist.id ~ '_' ~ track.id) }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                </form>
+                            </article>
+                        {% else %}
+                            <div class="favorite-empty">
+                                <span class="favorite-empty__icon" aria-hidden="true">♫</span>
+                                <p class="text-white-50 mb-0">Choose tracks from the catalog to fill your playlist.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <aside>
+                    <div class="playlist-section-heading">
+                        <h2>Add tracks</h2>
+                        <span>{{ tracks|length }}</span>
+                    </div>
+                    <div class="playlist-catalog">
+                        {% for track in tracks %}
+                            <article class="playlist-catalog__track">
+                                <div>
+                                    <strong>{{ track.title }}</strong>
+                                    <small>{{ track.artist.artistProfile ? track.artist.artistProfile.artistName : track.artist.firstName }}</small>
+                                </div>
+                                <form action="{{ path('app_playlist_track_toggle', {playlistId: playlist.id, trackId: track.id}) }}" method="post">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('playlist_track_' ~ playlist.id ~ '_' ~ track.id) }}">
+                                    {% set is_selected = track.id in selectedTrackIds %}
+                                    <button type="submit" class="btn btn-sm {{ is_selected ? 'btn-outline-danger' : 'btn-outline-light' }}">{{ is_selected ? 'Remove' : 'Add' }}</button>
+                                </form>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </aside>
+            </section>
+
+            <form action="{{ path('app_playlist_delete', {id: playlist.id}) }}" method="post" class="playlist-delete-form" onsubmit="return confirm('Delete this playlist permanently?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_playlist_' ~ playlist.id) }}">
+                <button type="submit" class="btn btn-outline-danger">Delete playlist</button>
+            </form>
+        </div>
+    </main>
+
+    {% include '_partials/footer.html.twig' %}
+{% endblock %}

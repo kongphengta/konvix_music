@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Konvix Music | {{ playlist.name }}{% endblock %}
+
+{% block body %}
+    {% include '_partials/header.html.twig' %}
+
+    <main class="playlist-library playlist-public">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="playlist-public__header">
+                <div>
+                    <span class="section-tag">{{ playlist.isPublic ? 'Public playlist' : 'Private playlist' }}</span>
+                    <h1>{{ playlist.name }}</h1>
+                    <p>By {{ playlist.owner.firstName }} {{ playlist.owner.lastName }} · {{ playlist.items|length }} {{ playlist.items|length == 1 ? 'track' : 'tracks' }}</p>
+                    {% if playlist.description %}
+                        <div class="playlist-public__description">{{ playlist.description }}</div>
+                    {% endif %}
+                </div>
+                {% if app.user == playlist.owner %}
+                    <a href="{{ path('app_playlist_manage', {id: playlist.id}) }}" class="btn btn-outline-light">Manage</a>
+                {% endif %}
+            </div>
+
+            <section class="playlist-panel" data-player-playlist>
+                {% for item in playlist.items %}
+                    {% set track = item.track %}
+                    {% set audio = track.effectiveAudioFileName ?? track.audioFileName %}
+                    {% set cover = track.effectiveCoverImageName ?? track.coverImageName %}
+                    <div class="track-row{{ loop.first ? ' is-active' : '' }}"
+                         data-track-id="{{ track.id }}"
+                         data-listen-url="{{ path('app_track_listen', {id: track.id}) }}"
+                         data-track-title="{{ track.title }}"
+                         data-track-artist="{{ track.artist.artistProfile ? track.artist.artistProfile.artistName : track.artist.firstName }}"
+                         data-track-description="{{ track.description }}"
+                         data-track-url="{{ audio ? asset('uploads/tracks/audio/' ~ audio) : '' }}"
+                         data-track-cover="{{ cover ? asset('uploads/tracks/covers/' ~ cover) : '' }}"
+                         data-track-listeners="{{ track.listenCountLabel }}">
+                        <div class="track-cover">{{ loop.index <= 9 ? '0' ~ loop.index : loop.index }}</div>
+                        <div class="track-info">
+                            <span class="track-title">{{ track.title }}</span>
+                            <span class="track-meta">{{ track.artist.artistProfile ? track.artist.artistProfile.artistName : track.artist.firstName }}</span>
+                        </div>
+                        <span class="play-badge">PLAYLIST</span>
+                        {% include '_partials/favorite_button.html.twig' with {track: track} only %}
+                        <button class="track-duration-btn" type="button" aria-label="Play {{ track.title }}">
+                            <span class="track-duration-text">Listen</span>
+                            <span class="track-duration-icon" aria-hidden="true">▶</span>
+                        </button>
+                    </div>
+                {% else %}
+                    <div class="favorite-empty">
+                        <h2 class="h4 text-white">This playlist is empty</h2>
+                        <p class="text-white-50 mb-0">Tracks will appear here when the owner adds them.</p>
+                    </div>
+                {% endfor %}
+            </section>
+
+            {% if playlist.items is not empty %}
+                <div class="player-bar home-player-bar">
+                    {% include '_partials/player.html.twig' with {artistAudio: false} only %}
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    {% include '_partials/footer.html.twig' %}
+{% endblock %}

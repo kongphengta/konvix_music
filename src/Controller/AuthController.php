@@ -8,6 +8,7 @@ use App\Entity\Track;
 use App\Entity\User;
 use App\Entity\UserVerification;
 use App\Repository\ArtistSubscriptionRepository;
+use App\Repository\PlaylistRepository;
 use App\Repository\TrackListenRepository;
 use App\Repository\TrackRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -527,6 +528,7 @@ final class AuthController extends AbstractController
         EntityManagerInterface $entityManager,
         TrackListenRepository $trackListenRepository,
         ArtistSubscriptionRepository $artistSubscriptionRepository,
+        PlaylistRepository $playlistRepository,
     ): Response
     {
         $user = $this->getUser();
@@ -576,6 +578,7 @@ final class AuthController extends AbstractController
             'listeningHistory' => $listeningHistory,
             'subscriptions' => $subscriptions,
             'subscribedTracks' => $subscribedTracks,
+            'playlists' => $playlistRepository->findForOwner($user),
         ]);
     }
 

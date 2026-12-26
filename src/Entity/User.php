@@ -94,6 +94,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'artist', targetEntity: ArtistSubscription::class, cascade: ['remove'], orphanRemoval: true)]
     private Collection $subscribers;
 
+    /** @var Collection<int, Playlist> */
+    #[ORM\OneToMany(mappedBy: 'owner', targetEntity: Playlist::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $playlists;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -103,6 +107,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->trackComments = new ArrayCollection();
         $this->artistSubscriptions = new ArrayCollection();
         $this->subscribers = new ArrayCollection();
+        $this->playlists = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -392,6 +397,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return false;
+    }
+
+    /** @return Collection<int, Playlist> */
+    public function getPlaylists(): Collection
+    {
+        return $this->playlists;
+    }
+
+    public function addPlaylist(Playlist $playlist): static
+    {
+        if (!$this->playlists->contains($playlist)) {
+            $this->playlists->add($playlist);
+            $playlist->setOwner($this);
+        }
+
+        return $this;
     }
 
     /**

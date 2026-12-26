@@ -55,6 +55,37 @@
                 </div>
 
                 <div class="col-12">
+                    <section class="auth-card" aria-labelledby="playlists-title">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                                <div>
+                                    <p class="text-uppercase small text-secondary-light mb-2">Your library</p>
+                                    <h2 id="playlists-title" class="h4 text-white mb-0">My playlists</h2>
+                                </div>
+                                <a href="{{ path('app_listener_playlists') }}" class="btn btn-primary btn-sm">Manage playlists</a>
+                            </div>
+                            {% if playlists is empty %}
+                                <div class="favorite-empty">
+                                    <span class="favorite-empty__icon" aria-hidden="true">♫</span>
+                                    <p class="text-white-50 mb-3">Create personal collections from every track on Konvix Music.</p>
+                                    <a href="{{ path('app_listener_playlists') }}" class="btn btn-outline-light">Create my first playlist</a>
+                                </div>
+                            {% else %}
+                                <div class="dashboard-playlists">
+                                    {% for playlist in playlists|slice(0, 4) %}
+                                        <a href="{{ path('app_playlist_public', {slug: playlist.slug}) }}" class="dashboard-playlist-card">
+                                            <span aria-hidden="true">♫</span>
+                                            <strong>{{ playlist.name }}</strong>
+                                            <small>{{ playlist.items|length }} tracks · {{ playlist.isPublic ? 'Public' : 'Private' }}</small>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-12">
                     <section class="auth-card" aria-labelledby="subscriptions-title">
                         <div class="card-body p-4">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
